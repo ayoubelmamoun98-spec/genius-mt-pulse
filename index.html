@@ -3,300 +3,525 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rapport & Suivi — 236 VE 68 ME01 (BC3)</title>
+  <title>GENIUS MT PULSE — Holcim | 236 VE 68 ME01</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root{--bg:#0b1220;--card:#131d33;--card2:#0f172a;--txt:#f8fafc;--mut:#94a3b8;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--bdr:#263554;}
+    :root{
+      --bg:#f4f7fa;
+      --surface:#ffffff;
+      --surface-2:#f8fafc;
+      --ink:#0b1f3a;
+      --muted:#5c6f82;
+      --holcim-navy:#0b2341;
+      --holcim-blue:#0072bc;
+      --holcim-teal:#00a3ad;
+      --holcim-green:#8cc63f;
+      --border:#dce5ee;
+      --ok:#16a34a;
+      --warn:#d97706;
+      --bad:#dc2626;
+      --radius:14px;
+    }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,Segoe UI,Arial;background:var(--bg);color:var(--txt);padding:14px;}
-    .wrap{max-width:1240px;margin:auto;display:grid;gap:14px;}
-    .card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;}
-    h1,h2,h3{margin:0 0 10px;}
-    .sub{color:var(--mut);font-size:.9rem;}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;}
-    .tab{padding:9px 14px;border-radius:8px;border:1px solid var(--bdr);background:var(--card2);color:var(--txt);cursor:pointer;font-weight:600;}
-    .tab.active{background:#0284c7;border-color:#0284c7;}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
-    .kpi{background:var(--card2);border:1px solid var(--bdr);border-radius:8px;padding:10px;}
-    .kpi small{color:var(--mut);display:block;}
-    .kpi strong{color:var(--acc);}
-    label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:#cbd5e1;}
-    input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:6px;padding:7px 8px;font-size:.9rem;}
-    .charbons-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;}
-    .bague-box{background:var(--card2);border:1px solid var(--bdr);border-radius:10px;padding:10px;}
-    .c-row{display:grid;grid-template-columns:1.3fr .9fr 1.2fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:.85rem;}
-    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
-    button.btn{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;}
-    button.sec{background:#334155;}
-    button.danger{background:#991b1b;}
-    table{width:100%;border-collapse:collapse;font-size:.86rem;}
-    th,td{border-bottom:1px solid var(--bdr);padding:8px;text-align:left;}
-    .hidden{display:none;}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+    }
+    .app{display:grid;grid-template-columns:264px 1fr;min-height:100vh;}
+    aside{
+      background:var(--surface);
+      border-right:1px solid var(--border);
+      padding:20px 14px;
+      display:flex;flex-direction:column;gap:14px;
+      position:sticky;top:0;height:100vh;
+    }
+    .brand-box{
+      display:flex;align-items:center;gap:10px;
+      padding:11px;border-radius:12px;
+      background:#ffffff;
+      border:1px solid var(--border);
+      box-shadow:0 4px 14px rgba(11,35,65,.05);
+    }
+    .logo-slot{
+      width:52px;height:42px;border-radius:10px;
+      background:#ffffff;border:1px solid #e2e8f0;
+      display:grid;place-items:center;overflow:hidden;flex-shrink:0;
+    }
+    .logo-slot img{width:100%;height:100%;object-fit:contain;}
+    .brand-title{font-weight:800;font-size:13.5px;color:var(--holcim-navy);letter-spacing:.2px;}
+    .brand-sub{font-size:11px;color:var(--muted);}
+    .nav{display:flex;flex-direction:column;gap:6px;}
+    .nav button{
+      all:unset;cursor:pointer;padding:11px 12px;border-radius:10px;
+      font-size:13.5px;font-weight:600;color:#334155;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .nav button:hover{background:#f1f5f9;}
+    .nav button.active{
+      background:linear-gradient(90deg,var(--holcim-navy),var(--holcim-blue),var(--holcim-green));
+      color:#fff;
+    }
+    main{padding:24px;max-width:1320px;width:100%;margin:0 auto;}
+    .topbar{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+      margin-bottom:18px;border-left:5px solid var(--holcim-green);
+    }
+    .topbar h1{margin:0;font-size:20px;font-weight:800;color:var(--holcim-navy);}
+    .topbar p{margin:3px 0 0;font-size:12.5px;color:var(--muted);}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .btn{
+      border:1px solid var(--border);background:var(--surface);color:var(--ink);
+      padding:9px 13px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+    }
+    .btn.primary{background:var(--holcim-navy);border-color:var(--holcim-navy);color:#fff;}
+    .btn.green{background:var(--holcim-green);border-color:var(--holcim-green);color:#0b2341;}
+    .panel{display:none;}
+    .panel.active{display:block;}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px;}
+    .kpi{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:16px;border-top:4px solid var(--holcim-blue);
+    }
+    .kpi:nth-child(2){border-top-color:var(--holcim-green);}
+    .kpi:nth-child(3){border-top-color:var(--holcim-teal);}
+    .kpi:nth-child(4){border-top-color:var(--holcim-navy);}
+    .kpi small{color:var(--muted);font-size:12px;display:block;}
+    .kpi strong{font-size:24px;margin-top:6px;display:block;color:var(--holcim-navy);}
+    .card{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px;margin-bottom:18px;
+    }
+    .card h2{margin:0 0 14px;font-size:16px;color:var(--holcim-navy);}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+    .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
+    label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:#334155;}
+    input,select,textarea{
+      width:100%;padding:10px 12px;border-radius:10px;
+      border:1px solid #cbd5e1;background:var(--surface-2);color:var(--ink);font-size:13.5px;
+    }
+    .charbon-item{
+      display:grid;grid-template-columns:62px 105px 1fr;gap:8px;align-items:center;
+      padding:8px 0;border-bottom:1px solid #eef2f7;
+    }
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;}
+    th{background:var(--surface-2);color:var(--muted);font-weight:700;}
+    .auth-wrap{
+      min-height:100vh;display:grid;place-items:center;padding:20px;
+      background:linear-gradient(135deg,#eef7fc 0%,#ffffff 55%,#f2faea 100%);
+    }
+    .auth-card{
+      width:100%;max-width:430px;background:#fff;border:1px solid var(--border);
+      border-radius:18px;padding:28px;box-shadow:0 14px 36px rgba(11,35,65,.08);
+    }
+    .pill{
+      display:inline-block;padding:5px 11px;border-radius:999px;
+      background:#e8f6e0;color:#2c5e00;font-size:11.5px;font-weight:700;
+    }
+    @media (max-width:900px){
+      .app{grid-template-columns:1fr;}
+      aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);}
+      .nav{flex-direction:row;overflow-x:auto;padding-bottom:4px;}
+      .nav button{white-space:nowrap;}
+    }
+    @media print{
+      aside,.no-print{display:none !important;}
+      .app{grid-template-columns:1fr;}
+      body{background:#fff;}
+      .card,.topbar,.kpi{box-shadow:none;break-inside:avoid;}
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card">
-    <h1>Suivi & Rapport — Ventilateur Tirage Filtre BC3 (236 VE 68 ME01)</h1>
-    <div class="sub">ABB 1530 kW • 5500 V • Rotor 1290 V / 715 A • Roulements NU234+6234MC3 • Starter AK3-EP (236DU68CT01, 50 kg Carbonate Sodium)</div>
-    <div class="grid" style="margin-top:10px;">
-      <div class="kpi"><small>Rapports enregistrés</small><strong id="kpiCount">0</strong></div>
-      <div class="kpi"><small>Total changements balais (1-15)</small><strong id="kpiBalais">0</strong></div>
-      <div class="kpi"><small>Balai le plus changé</small><strong id="kpiTopBalai">-</strong></div>
-      <div class="kpi"><small>Dernière résistance électrolyte</small><strong id="kpiRes">-</strong></div>
+
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <svg width="42" height="34" viewBox="0 0 64 50" aria-label="Holcim mark">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8cc63f"/>
+            <stop offset="55%" stop-color="#00a3ad"/>
+            <stop offset="100%" stop-color="#0072bc"/>
+          </linearGradient>
+        </defs>
+        <path d="M18 42a12 12 0 0 1-12-12V18h9v12a3 3 0 0 0 3 3h10v9H18zm18-34h10a12 12 0 0 1 12 12v12h-9V20a3 3 0 0 0-3-3H36V8z" fill="url(#hg)"/>
+        <rect x="24" y="17" width="16" height="16" rx="3" fill="#0b2341"/>
+      </svg>
+      <span class="pill">HOLCIM • ÉLECTRIQUE & INSTRUMENTATION</span>
     </div>
-    <div class="tabs" style="margin-top:12px;">
-      <button class="tab active" onclick="showTab('formTab',this)">1. Rapport & Contrôle</button>
-      <button class="tab" onclick="showTab('statsTab',this)">2. Statistiques (Tableau de bord)</button>
-      <button class="tab" onclick="showTab('histTab',this)">3. Historique</button>
-    </div>
-  </div>
-
-  <!-- ONGLET 1: RAPPORT -->
-  <div id="formTab" class="card">
-    <h2>Nouveau Rapport d'Intervention</h2>
-    <div class="grid">
-      <label>Date intervention <input type="date" id="rDate"></label>
-      <label>Technicien / Équipe <input type="text" id="rTech" placeholder="ex: Ayoub / Tariq / Abdelghani"></label>
-      <label>État global moteur
-        <select id="rGlobal"><option>Bon</option><option>À surveiller</option><option>Critique</option></select>
-      </label>
-    </div>
-
-    <h3 style="margin-top:16px;">A. Mesures d'Isolement (Stator & Rotor)</h3>
-    <div class="grid">
-      <label>Isolement Stator mesuré ? <select id="isoStatorOk"><option value="Oui">Oui</option><option value="Non">Non</option></select></label>
-      <label>Valeur Stator (MΩ / GΩ) <input type="text" id="isoStatorVal" placeholder="ex: 1.8 GΩ"></label>
-      <label>Isolement Rotor mesuré ? <select id="isoRotorOk"><option value="Oui">Oui</option><option value="Non">Non</option></select></label>
-      <label>Valeur Rotor (MΩ / GΩ) <input type="text" id="isoRotorVal" placeholder="ex: 650 MΩ"></label>
-    </div>
-
-    <h3 style="margin-top:16px;">B. Contrôle Visuel Moteur & Filtres (Oui / Non)</h3>
-    <div class="grid" id="visuelGrid"></div>
-
-    <h3 style="margin-top:16px;">C. Charbons & Porte-balais (15 Balais : 3 Bagues × 5)</h3>
-    <div class="sub" style="margin-bottom:8px;">Bague 1 (U): #1–#5 • Bague 2 (V): #6–#10 • Bague 3 (W): #11–#15 — coche <b>Oui</b> si changé lors de ce rapport.</div>
-    <div class="charbons-grid" id="charbonsGrid"></div>
-
-    <h3 style="margin-top:16px;">D. Démarreur AK3-EP (236DU68CT01)</h3>
-    <div class="grid" id="starterGrid"></div>
-
-    <label style="margin-top:12px;">Observations / Actions à planifier
-      <textarea id="rNotes" rows="2" placeholder="Remarques générales..."></textarea>
-    </label>
-
-    <div class="actions">
-      <button class="btn" onclick="saveReport()">Enregistrer le rapport & mettre à jour les stats</button>
-      <button class="btn sec" onclick="exportJSON()">Exporter JSON</button>
-      <label class="btn sec" style="cursor:pointer;">Importer JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;"></label>
-    </div>
-  </div>
-
-  <!-- ONGLET 2: STATS -->
-  <div id="statsTab" class="card hidden">
-    <h2>Tableau de bord — Statistiques</h2>
-    <div class="grid">
-      <div class="card"><h3>Changements par Charbon (#1 à #15)</h3><canvas id="chBalais"></canvas></div>
-      <div class="card"><h3>Conformité Contrôles (Oui / Non)</h3><canvas id="chOuiNon"></canvas></div>
-      <div class="card"><h3>Résistance Électrolyte par Date</h3><canvas id="chRes"></canvas></div>
-    </div>
-  </div>
-
-  <!-- ONGLET 3: HISTORIQUE -->
-  <div id="histTab" class="card hidden">
-    <h2>Historique des Rapports</h2>
-    <div style="overflow:auto;">
-      <table>
-        <thead><tr><th>Date</th><th>Tech</th><th>État</th><th>Iso Stator/Rotor</th><th>Balais changés</th><th>Résistance</th><th>Action</th></tr></thead>
-        <tbody id="histBody"></tbody>
-      </table>
+    <h2 style="margin:6px 0 4px;color:var(--holcim-navy);">GENIUS MT PULSE</h2>
+    <p style="margin:0 0 18px;color:var(--muted);font-size:13px;">
+      Connexion sécurisée — Ventilateur BC3 (236 VE 68 ME01) & AK3-EP
+    </p>
+    <div style="display:grid;gap:12px;">
+      <label>Email professionnel <input id="loginEmail" type="email" placeholder="prenom.nom@holcim.com"></label>
+      <label>Mot de passe <input id="loginPass" type="password" placeholder="••••••••"></label>
+      <button class="btn primary" onclick="login()">Se connecter</button>
     </div>
   </div>
 </div>
 
-<script>
-const STORAGE_KEY = "mt_236ve68me01_reports_v1";
-const VISUEL_FIELDS = [
-  ["baguesOk", "État bagues (3 phases) OK ?"],
-  ["serrageOk", "Serrage câbles / connexions OK ?"],
-  ["turbineOk", "Turbine / ventilation moteur OK ?"],
-  ["couverclesOk", "Couvercles / étanchéité OK ?"],
-  ["resChauffOk", "Résistances chauffantes OK ?"],
-  ["filtrePoussierOk", "Filtre poussière (filtre) nettoyé/OK ?"],
-  ["filtreCharbonOk", "Filtre poussière charbons nettoyé/OK ?"],
-  ["secuOk", "Sécurités (vibrations/températures) OK ?"],
-  ["graissageNeed", "Graissage roulements nécessaire ?"]
-];
-const STARTER_FIELDS = [
-  ["niveau", "Niveau électrolyte", "select", ["OK","Bas","Haut","Critique"]],
-  ["tempEau", "Température eau", "select", ["Froide","Tiède","Chaude"]],
-  ["resElec", "Résistance électrolyte (valeur)", "text", "ex: 11.8"],
-  ["ajoutEau", "Eau ajoutée ?", "select", ["Non","Oui"]],
-  ["ajoutCarb", "Carbonate sodium ajouté ?", "select", ["Non","Oui"]],
-  ["ctLigne", "Contacteur de ligne OK ?", "select", ["Oui","Non"]],
-  ["essaiBlanc", "Essai à blanc (descente/montée) OK ?", "select", ["Oui","Non"]],
-  ["ccOk", "Court-circuitage auto OK ?", "select", ["Oui","Non"]],
-  ["agitateurOk", "Agitateur OK ?", "select", ["Oui","Non"]]
-];
+<div id="appShell" class="app" style="display:none;">
+  <aside>
+    <div class="brand-box">
+      <div class="logo-slot" id="logoSlot">
+        <svg width="40" height="32" viewBox="0 0 64 50" aria-label="Holcim mark">
+          <defs>
+            <linearGradient id="hg2" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8cc63f"/>
+              <stop offset="55%" stop-color="#00a3ad"/>
+              <stop offset="100%" stop-color="#0072bc"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 42a12 12 0 0 1-12-12V18h9v12a3 3 0 0 0 3 3h10v9H18zm18-34h10a12 12 0 0 1 12 12v12h-9V20a3 3 0 0 0-3-3H36V8z" fill="url(#hg2)"/>
+          <rect x="24" y="17" width="16" height="16" rx="3" fill="#0b2341"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">HOLCIM • MT PULSE</div>
+        <div class="brand-sub">BC3 & Démarreur AK3-EP</div>
+      </div>
+    </div>
 
-let reports = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    <label class="no-print" style="font-size:11.5px;">
+      Importer Logo Holcim (PNG/JPG)
+      <input type="file" accept="image/*" onchange="uploadLogo(event)" style="padding:6px;font-size:11px;">
+    </label>
+
+    <nav class="nav no-print">
+      <button class="active" onclick="openPanel('overview',this)">Tableau de bord</button>
+      <button onclick="openPanel('bc3',this)">1. Rapport BC3</button>
+      <button onclick="openPanel('starter',this)">2. Starter AK3-EP</button>
+      <button onclick="openPanel('stats',this)">3. Statistiques</button>
+      <button onclick="openPanel('archives',this)">4. Archives Annuelles</button>
+      <button onclick="openPanel('team',this)">5. Comptes & Sheets</button>
+    </nav>
+
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:12px;">
+      <div id="userInfo" style="font-weight:700;"></div>
+      <div id="roleInfo" style="color:var(--muted);margin-bottom:8px;"></div>
+      <button class="btn no-print" style="width:100%;" onclick="logout()">Déconnexion</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Ventilateur Tirage Filtre BC3 — 236 VE 68 ME01</h1>
+        <p>ABB 1530 kW • 5500 V • Rotor 1290 V / 715 A • Démarreur AK3-EP (236DU68CT01)</p>
+      </div>
+      <div class="actions no-print">
+        <select id="yearSelect" onchange="renderAll()" style="width:auto;"></select>
+        <button class="btn green" onclick="window.print()">PDF / Imprimer</button>
+        <button class="btn primary" onclick="syncSheets()">Sync Sheets</button>
+      </div>
+    </div>
+
+    <section id="panel-overview" class="panel active">
+      <div class="kpis">
+        <div class="kpi"><small>Rapports (période)</small><strong id="kpiReports">0</strong></div>
+        <div class="kpi"><small>Balais changés (#1–#15)</small><strong id="kpiBrushes">0</strong></div>
+        <div class="kpi"><small>Balai le plus sollicité</small><strong id="kpiTopBrush">—</strong></div>
+        <div class="kpi"><small>Résistance électrolyte</small><strong id="kpiRes">—</strong></div>
+      </div>
+      <div class="card">
+        <h2>Dernières interventions enregistrées</h2>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Année</th><th>Date</th><th>Intervenant</th><th>Titre</th><th>État</th><th>Balais</th></tr></thead>
+            <tbody id="recentBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-bc3" class="panel">
+      <div class="card">
+        <h2>Informations générales & Isolement</h2>
+        <div class="grid-2">
+          <label>Date intervention <input type="date" id="rDate"></label>
+          <label>État global <select id="rState"><option>Bon</option><option>À surveiller</option><option>Critique</option></select></label>
+          <label>Isolement Stator OK ? <select id="isoStatorOk"><option>Oui</option><option>Non</option></select></label>
+          <label>Valeur Stator <input id="isoStatorVal" placeholder="ex: 1.8 GΩ"></label>
+          <label>Isolement Rotor OK ? <select id="isoRotorOk"><option>Oui</option><option>Non</option></select></label>
+          <label>Valeur Rotor <input id="isoRotorVal" placeholder="ex: 650 MΩ"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Contrôle Visuel & Filtres</h2>
+        <div class="grid-2" id="visuelBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Charbons & Porte-balais (15 Balais : 3 Bagues × 5)</h2>
+        <div class="grid-3" id="brushesBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Observations & Validation</h2>
+        <textarea id="rNotes" rows="3" placeholder="Remarques techniques, consignation, actions à planifier..."></textarea>
+        <div class="actions no-print" style="margin-top:14px;">
+          <button class="btn primary" onclick="saveReport()">Enregistrer le rapport</button>
+          <button class="btn" onclick="exportJSON()">Exporter JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-starter" class="panel">
+      <div class="card">
+        <h2>Démarreur AK3-EP (236DU68CT01)</h2>
+        <div class="grid-2" id="starterBox"></div>
+      </div>
+    </section>
+
+    <section id="panel-stats" class="panel">
+      <div class="grid-3">
+        <div class="card"><h2>Changements #1–#15</h2><canvas id="cBrushes"></canvas></div>
+        <div class="card"><h2>Conformité Oui / Non</h2><canvas id="cOk"></canvas></div>
+        <div class="card"><h2>Résistance Électrolyte</h2><canvas id="cRes"></canvas></div>
+      </div>
+    </section>
+
+    <section id="panel-archives" class="panel">
+      <div class="card">
+        <h2>Archives Annuelles (2025–2027+)</h2>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Année</th><th>Date</th><th>Intervenant</th><th>Titre</th><th>État</th><th>Balais</th><th>Action</th></tr></thead>
+            <tbody id="archiveBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-team" class="panel">
+      <div class="card" id="adminBox">
+        <h2>Gestion des comptes (Responsable électrique)</h2>
+        <div class="grid-2">
+          <label>Nom & Prénom <input id="uName" placeholder="ex: Tariq ..."></label>
+          <label>Email <input id="uEmail" placeholder="prenom.nom@holcim.com"></label>
+          <label>Titre / Rôle
+            <select id="uRole">
+              <option>Agent technique électrique</option>
+              <option>Superviseur électrique</option>
+              <option>Responsable électrique</option>
+            </select>
+          </label>
+          <label>Mot de passe <input id="uPass" type="password" placeholder="min 6 caractères"></label>
+        </div>
+        <button class="btn primary no-print" style="margin-top:12px;" onclick="addUser()">Créer le compte</button>
+        <div style="overflow:auto;margin-top:16px;">
+          <table>
+            <thead><tr><th>Nom</th><th>Email</th><th>Titre</th><th>Action</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Synchronisation Google Sheets</h2>
+        <div class="grid-2">
+          <label>URL Apps Script Web App <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+          <label>Changer mon mot de passe <input id="newPass" type="password" placeholder="Nouveau mot de passe"></label>
+        </div>
+        <div class="actions no-print" style="margin-top:12px;">
+          <button class="btn primary" onclick="saveSettings()">Sauvegarder</button>
+          <button class="btn" onclick="pullSheets()">Charger depuis Sheets</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const K_REP="gmp_reports_v3", K_USR="gmp_users_v3", K_SES="gmp_ses_v3", K_URL="gmp_url_v3", K_LOGO="gmp_logo_v3";
+const VIS=[["baguesOk","Bagues OK ?"],["serrageOk","Serrage câbles OK ?"],["turbineOk","Turbine OK ?"],["couverclesOk","Couvercles OK ?"],["chauffOk","Résistances chauffantes OK ?"],["filtreP","Filtre poussière OK ?"],["filtreC","Filtre charbons OK ?"],["secuOk","Sécurités OK ?"],["graissage","Graissage requis ?"]];
+const ST=[["niveau","Niveau électrolyte",["OK","Bas","Haut","Critique"]],["temp","Température eau",["Froide","Tiède","Chaude"]],["res","Résistance électrolyte",null],["eau","Eau ajoutée ?",["Non","Oui"]],["carb","Carbonate ajouté ?",["Non","Oui"]],["ct","Contacteur ligne OK ?",["Oui","Non"]],["essai","Essai à blanc OK ?",["Oui","Non"]],["cc","Court-circuitage OK ?",["Oui","Non"]],["agit","Agitateur OK ?",["Oui","Non"]]];
+
+let users = JSON.parse(localStorage.getItem(K_USR)||"null");
+let session = JSON.parse(localStorage.getItem(K_SES)||"null");
+let reports = JSON.parse(localStorage.getItem(K_REP)||"[]");
 let charts = {};
 
-function initForm() {
-  document.getElementById("rDate").value = new Date().toISOString().slice(0,10);
-
-  document.getElementById("visuelGrid").innerHTML = VISUEL_FIELDS.map(([k, lbl]) => `
-    <label>${lbl} <select id="v_${k}"><option value="Oui">Oui</option><option value="Non">Non</option></select></label>
-  `).join("");
-
-  const bagues = [
-    {name:"Bague 1 (U)", start:1},
-    {name:"Bague 2 (V)", start:6},
-    {name:"Bague 3 (W)", start:11}
-  ];
-  document.getElementById("charbonsGrid").innerHTML = bagues.map(b => `
-    <div class="bague-box">
-      <strong>${b.name}</strong>
-      ${[0,1,2,3,4].map(i => {
-        const num = b.start + i;
-        return `<div class="c-row">
-          <span>Charbon #${num}</span>
-          <select id="c_chg_${num}"><option value="Non">Non</option><option value="Oui">Oui</option></select>
-          <input id="c_note_${num}" placeholder="note...">
-        </div>`;
-      }).join("")}
-    </div>
-  `).join("");
-
-  document.getElementById("starterGrid").innerHTML = STARTER_FIELDS.map(([k, lbl, type, opts]) => {
-    if (type === "select") {
-      return `<label>${lbl} <select id="s_${k}">${opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`;
-    }
-    return `<label>${lbl} <input id="s_${k}" placeholder="${opts}"></label>`;
-  }).join("");
+async function hash(s){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
-
-function saveReport() {
-  const charbons = [];
-  for (let i=1; i<=15; i++) {
-    charbons.push({
-      id: i,
-      changed: document.getElementById(`c_chg_${i}`).value === "Oui",
-      note: document.getElementById(`c_note_${i}`).value.trim()
-    });
+async function ensureAdmin(){
+  if(!users){
+    users=[{name:"Ayoub Mamoun",email:"ayoub.mamoun@holcim.com",role:"Responsable électrique",passHash:await hash("Genius@2026")}];
+    localStorage.setItem(K_USR,JSON.stringify(users));
   }
-  const visuel = {};
-  VISUEL_FIELDS.forEach(([k]) => visuel[k] = document.getElementById(`v_${k}`).value);
-  const starter = {};
-  STARTER_FIELDS.forEach(([k]) => starter[k] = document.getElementById(`s_${k}`).value);
+}
+function isAdmin(){return session && session.role==="Responsable électrique";}
 
-  const rep = {
-    id: Date.now(),
-    date: document.getElementById("rDate").value || new Date().toISOString().slice(0,10),
-    tech: document.getElementById("rTech").value.trim() || "-",
-    globalState: document.getElementById("rGlobal").value,
-    isoStatorOk: document.getElementById("isoStatorOk").value,
-    isoStatorVal: document.getElementById("isoStatorVal").value.trim(),
-    isoRotorOk: document.getElementById("isoRotorOk").value,
-    isoRotorVal: document.getElementById("isoRotorVal").value.trim(),
-    visuel,
-    charbons,
-    starter,
-    notes: document.getElementById("rNotes").value.trim()
-  };
+async function login(){
+  const email=loginEmail.value.trim().toLowerCase();
+  const h=await hash(loginPass.value);
+  const u=users.find(x=>x.email.toLowerCase()===email && x.passHash===h);
+  if(!u) return alert("Identifiants incorrects. (Admin initial: ayoub.mamoun@holcim.com / Genius@2026)");
+  session={name:u.name,email:u.email,role:u.role};
+  localStorage.setItem(K_SES,JSON.stringify(session));
+  startApp();
+}
+function logout(){localStorage.removeItem(K_SES);location.reload();}
 
-  reports.unshift(rep);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-  for (let i=1; i<=15; i++) { document.getElementById(`c_chg_${i}`).value="Non"; document.getElementById(`c_note_${i}`).value=""; }
-  document.getElementById("rNotes").value = "";
-  renderAll();
-  alert("تم تسجيل الرابور وتحديث الإحصائيات.");
+function uploadLogo(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{localStorage.setItem(K_LOGO,r.result);renderLogo();};
+  r.readAsDataURL(f);
+}
+function renderLogo(){
+  const img=localStorage.getItem(K_LOGO);
+  if(img) logoSlot.innerHTML=`<img src="${img}" alt="Holcim Logo">`;
 }
 
-function deleteReport(id) {
-  reports = reports.filter(r => r.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-  renderAll();
-}
-
-function renderAll() {
-  document.getElementById("kpiCount").textContent = reports.length;
-  const counts = Array(15).fill(0);
-  reports.forEach(r => r.charbons.forEach((c, idx) => { if (c.changed) counts[idx]++; }));
-  const totalBalais = counts.reduce((a,b)=>a+b,0);
-  document.getElementById("kpiBalais").textContent = totalBalais;
-  const maxVal = Math.max(...counts);
-  const topIdx = counts.indexOf(maxVal);
-  document.getElementById("kpiTopBalai").textContent = totalBalais ? `#${topIdx+1} (${maxVal}×)` : "-";
-  const lastRes = reports.find(r => r.starter?.resElec)?.starter?.resElec;
-  document.getElementById("kpiRes").textContent = lastRes || "-";
-
-  document.getElementById("histBody").innerHTML = reports.map(r => {
-    const chList = r.charbons.filter(c=>c.changed).map(c=>`#${c.id}`).join(", ") || "-";
-    return `<tr>
-      <td>${r.date}</td><td>${r.tech}</td><td>${r.globalState}</td>
-      <td>${r.isoStatorOk}/${r.isoRotorOk}</td><td>${chList}</td><td>${r.starter.resElec||"-"}</td>
-      <td><button class="tab danger" onclick="deleteReport(${r.id})">Suppr</button></td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="7" class="sub">Aucun rapport pour l'instant.</td></tr>`;
-
-  drawChart("chBalais", "bar", {
-    labels: Array.from({length:15},(_,i)=>`#${i+1}`),
-    datasets: [{label:"Changements",data:counts,backgroundColor:"#38bdf8"}]
-  });
-
-  let oui=0, non=0;
-  reports.forEach(r => {
-    [r.isoStatorOk, r.isoRotorOk, ...Object.values(r.visuel)].forEach(v => v==="Oui"?oui++:non++);
-  });
-  drawChart("chOuiNon", "doughnut", {
-    labels:["Oui","Non"],
-    datasets:[{data:[oui,non],backgroundColor:["#22c55e","#ef4444"]}]
-  });
-
-  const chron = [...reports].reverse().filter(r => r.starter.resElec && !isNaN(parseFloat(r.starter.resElec)));
-  drawChart("chRes", "line", {
-    labels: chron.map(r=>r.date),
-    datasets:[{label:"Résistance",data:chron.map(r=>parseFloat(r.starter.resElec)),borderColor:"#f59e0b",tension:.25}]
-  });
-}
-
-function drawChart(id, type, data) {
-  if (charts[id]) charts[id].destroy();
-  charts[id] = new Chart(document.getElementById(id).getContext("2d"), {
-    type, data, options:{responsive:true,plugins:{legend:{display:type==="doughnut"}}}
-  });
-}
-
-function showTab(id, btn) {
-  ["formTab","statsTab","histTab"].forEach(t => document.getElementById(t).classList.toggle("hidden", t!==id));
-  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
+function openPanel(id,btn){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("panel-"+id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
   renderAll();
 }
 
-function exportJSON() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(reports,null,2)],{type:"application/json"}));
-  a.download = "rapport-236VE68ME01.json";
+function buildForms(){
+  rDate.value=new Date().toISOString().slice(0,10);
+  visuelBox.innerHTML=VIS.map(([k,l])=>`<label>${l}<select id="v_${k}"><option>Oui</option><option>Non</option></select></label>`).join("");
+  const rings=[{t:"Bague 1 (U)",s:1},{t:"Bague 2 (V)",s:6},{t:"Bague 3 (W)",s:11}];
+  brushesBox.innerHTML=rings.map(r=>`<div class="card" style="margin:0;padding:14px;"><strong>${r.t}</strong>${[0,1,2,3,4].map(i=>{const n=r.s+i;return `<div class="charbon-item"><span>#${n}</span><select id="b_c_${n}"><option>Non</option><option>Oui</option></select><input id="b_n_${n}" placeholder="note"></div>`;}).join("")}</div>`).join("");
+  starterBox.innerHTML=ST.map(([k,l,opts])=>opts?`<label>${l}<select id="s_${k}">${opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`:`<label>${l}<input id="s_${k}" placeholder="ex: 11.8"></label>`).join("");
+}
+
+function saveReport(){
+  const date=rDate.value||new Date().toISOString().slice(0,10);
+  const year=date.slice(0,4);
+  const brushes=Array.from({length:15},(_,i)=>({id:i+1,changed:document.getElementById("b_c_"+(i+1)).value==="Oui",note:document.getElementById("b_n_"+(i+1)).value.trim()}));
+  const visuel=Object.fromEntries(VIS.map(([k])=>[k,document.getElementById("v_"+k).value]));
+  const starter=Object.fromEntries(ST.map(([k])=>[k,document.getElementById("s_"+k).value]));
+  reports.unshift({
+    id:Date.now(),year,date,
+    authorName:session.name,authorEmail:session.email,authorRole:session.role,
+    state:rState.value,isoStatorOk:isoStatorOk.value,isoStatorVal:isoStatorVal.value.trim(),
+    isoRotorOk:isoRotorOk.value,isoRotorVal:isoRotorVal.value.trim(),
+    visuel,brushes,starter,notes:rNotes.value.trim()
+  });
+  localStorage.setItem(K_REP,JSON.stringify(reports));
+  renderAll();
+  alert("Rapport enregistré dans l'archive "+year+".");
+}
+
+function delReport(id){
+  if(!isAdmin()) return alert("Réservé au Responsable électrique.");
+  reports=reports.filter(r=>r.id!==id);
+  localStorage.setItem(K_REP,JSON.stringify(reports));
+  renderAll();
+}
+
+function renderAll(){
+  const years=[...new Set([new Date().getFullYear().toString(),...reports.map(r=>r.year)])].sort().reverse();
+  const prev=yearSelect.value||years[0];
+  yearSelect.innerHTML=`<option value="ALL">Toutes années</option>`+years.map(y=>`<option ${y===prev?"selected":""}>${y}</option>`).join("");
+  const list=yearSelect.value==="ALL"?reports:reports.filter(r=>r.year===yearSelect.value);
+
+  kpiReports.textContent=list.length;
+  const counts=Array(15).fill(0);
+  list.forEach(r=>r.brushes.forEach((b,i)=>{if(b.changed)counts[i]++;}));
+  const sum=counts.reduce((a,b)=>a+b,0);
+  kpiBrushes.textContent=sum;
+  const mx=Math.max(...counts);
+  kpiTopBrush.textContent=sum?`#${counts.indexOf(mx)+1} (${mx}×)`:"—";
+  const lastRes=list.find(r=>r.starter?.res)?.starter?.res;
+  kpiRes.textContent=lastRes||"—";
+
+  const rows=list.map(r=>{
+    const ch=r.brushes.filter(b=>b.changed).map(b=>"#"+b.id).join(", ")||"—";
+    return `<tr><td>${r.year}</td><td>${r.date}</td><td>${r.authorName}</td><td>${r.authorRole}</td><td>${r.state}</td><td>${ch}</td>`;
+  });
+  recentBody.innerHTML=rows.slice(0,8).map(x=>x+"</tr>").join("")||`<tr><td colspan="6">Aucun rapport</td></tr>`;
+  archiveBody.innerHTML=list.map(r=>{
+    const ch=r.brushes.filter(b=>b.changed).map(b=>"#"+b.id).join(", ")||"—";
+    return `<tr><td>${r.year}</td><td>${r.date}</td><td>${r.authorName}</td><td>${r.authorRole}</td><td>${r.state}</td><td>${ch}</td><td>${isAdmin()?`<button class="btn" onclick="delReport(${r.id})">Supprimer</button>`:"—"}</td></tr>`;
+  }).join("")||`<tr><td colspan="7">Aucune archive</td></tr>`;
+
+  draw("cBrushes","bar",{labels:Array.from({length:15},(_,i)=>"#"+(i+1)),datasets:[{label:"Changements",data:counts,backgroundColor:"#0072bc"}]});
+  let ok=0,ko=0;
+  list.forEach(r=>[r.isoStatorOk,r.isoRotorOk,...Object.values(r.visuel)].forEach(v=>v==="Oui"?ok++:ko++));
+  draw("cOk","doughnut",{labels:["Oui","Non"],datasets:[{data:[ok,ko],backgroundColor:["#8cc63f","#dc2626"]}]});
+  const pts=[...list].reverse().filter(r=>r.starter?.res && !isNaN(parseFloat(r.starter.res)));
+  draw("cRes","line",{labels:pts.map(r=>r.date),datasets:[{label:"Résistance",data:pts.map(r=>parseFloat(r.starter.res)),borderColor:"#00a3ad"}]});
+}
+
+function draw(id,type,data){
+  const el=document.getElementById(id); if(!el) return;
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(el.getContext("2d"),{type,data,options:{responsive:true}});
+}
+
+async function addUser(){
+  if(!isAdmin()) return;
+  const name=uName.value.trim(), email=uEmail.value.trim().toLowerCase(), role=uRole.value, pass=uPass.value;
+  if(!name||!email||pass.length<6) return alert("Champs invalides (mdp >= 6).");
+  if(users.some(u=>u.email.toLowerCase()===email)) return alert("Email déjà existant.");
+  users.push({name,email,role,passHash:await hash(pass)});
+  localStorage.setItem(K_USR,JSON.stringify(users));
+  renderUsers();
+}
+function delUser(email){
+  if(!isAdmin()||email===session.email) return;
+  users=users.filter(u=>u.email!==email);
+  localStorage.setItem(K_USR,JSON.stringify(users));
+  renderUsers();
+}
+function renderUsers(){
+  adminBox.style.display=isAdmin()?"block":"none";
+  usersBody.innerHTML=users.map(u=>`<tr><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${isAdmin()&&u.email!==session.email?`<button class="btn" onclick="delUser('${u.email}')">Supprimer</button>`:"—"}</td></tr>`).join("");
+}
+async function saveSettings(){
+  localStorage.setItem(K_URL,sheetUrl.value.trim());
+  if(newPass.value.length>=6){
+    const u=users.find(x=>x.email===session.email);
+    u.passHash=await hash(newPass.value);
+    localStorage.setItem(K_USR,JSON.stringify(users));
+    newPass.value="";
+  }
+  alert("Paramètres enregistrés.");
+}
+async function syncSheets(){
+  const url=localStorage.getItem(K_URL);
+  if(!url) return alert("Ajoute l'URL Apps Script dans l'onglet 5.");
+  await fetch(url,{method:"POST",mode:"no-cors",body:JSON.stringify({action:"sync",reports})});
+  alert("Synchronisation envoyée vers Google Sheets.");
+}
+async function pullSheets(){
+  const url=localStorage.getItem(K_URL);
+  if(!url) return alert("Ajoute l'URL Apps Script.");
+  const r=await fetch(url); const d=await r.json();
+  if(Array.isArray(d.reports)){reports=d.reports;localStorage.setItem(K_REP,JSON.stringify(reports));renderAll();}
+}
+function exportJSON(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(reports,null,2)],{type:"application/json"}));
+  a.download="genius-mt-pulse-archives.json";
   a.click();
 }
-
-function importJSON(e) {
-  const f = e.target.files[0];
-  if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    try {
-      const data = JSON.parse(rd.result);
-      if (Array.isArray(data)) { reports = data; localStorage.setItem(STORAGE_KEY, JSON.stringify(reports)); renderAll(); alert("Import OK"); }
-    } catch { alert("Fichier JSON invalide"); }
-  };
-  rd.readAsText(f);
+function startApp(){
+  authScreen.style.display="none";
+  appShell.style.display="grid";
+  userInfo.textContent=session.name;
+  roleInfo.textContent=session.role;
+  sheetUrl.value=localStorage.getItem(K_URL)||"";
+  renderLogo();
+  buildForms();
+  renderUsers();
+  renderAll();
 }
-
-initForm();
-renderAll();
+(async()=>{await ensureAdmin(); if(session) startApp();})();
 </script>
 </body>
 </html>
