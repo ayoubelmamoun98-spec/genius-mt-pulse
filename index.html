@@ -45,9 +45,10 @@
       box-shadow:0 4px 14px rgba(11,35,65,.05);
     }
     .logo-slot{
-      width:52px;height:42px;border-radius:10px;
+      width:68px;height:44px;border-radius:10px;
       background:#ffffff;border:1px solid #e2e8f0;
       display:grid;place-items:center;overflow:hidden;flex-shrink:0;
+      padding:3px;
     }
     .logo-slot img{width:100%;height:100%;object-fit:contain;}
     .brand-title{font-weight:800;font-size:13.5px;color:var(--holcim-navy);letter-spacing:.2px;}
@@ -117,6 +118,10 @@
       width:100%;max-width:430px;background:#fff;border:1px solid var(--border);
       border-radius:18px;padding:28px;box-shadow:0 14px 36px rgba(11,35,65,.08);
     }
+    .auth-logo{
+      width:140px;height:48px;display:grid;place-items:center;overflow:hidden;
+    }
+    .auth-logo img{width:100%;height:100%;object-fit:contain;}
     .pill{
       display:inline-block;padding:5px 11px;border-radius:999px;
       background:#e8f6e0;color:#2c5e00;font-size:11.5px;font-weight:700;
@@ -139,18 +144,8 @@
 
 <div id="authScreen" class="auth-wrap">
   <div class="auth-card">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-      <svg width="42" height="34" viewBox="0 0 64 50" aria-label="Holcim mark">
-        <defs>
-          <linearGradient id="hg" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0%" stop-color="#8cc63f"/>
-            <stop offset="55%" stop-color="#00a3ad"/>
-            <stop offset="100%" stop-color="#0072bc"/>
-          </linearGradient>
-        </defs>
-        <path d="M18 42a12 12 0 0 1-12-12V18h9v12a3 3 0 0 0 3 3h10v9H18zm18-34h10a12 12 0 0 1 12 12v12h-9V20a3 3 0 0 0-3-3H36V8z" fill="url(#hg)"/>
-        <rect x="24" y="17" width="16" height="16" rx="3" fill="#0b2341"/>
-      </svg>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+      <div class="auth-logo" id="authLogoSlot"></div>
       <span class="pill">HOLCIM • ÉLECTRIQUE & INSTRUMENTATION</span>
     </div>
     <h2 style="margin:6px 0 4px;color:var(--holcim-navy);">GENIUS MT PULSE</h2>
@@ -158,7 +153,7 @@
       Connexion sécurisée — Ventilateur BC3 (236 VE 68 ME01) & AK3-EP
     </p>
     <div style="display:grid;gap:12px;">
-      <label>Email professionnel <input id="loginEmail" type="email" placeholder="prenom.nom@holcim.com"></label>
+      <label>Email professionnel <input id="loginEmail" type="email" placeholder="ayoub.mamoun@holcim.com"></label>
       <label>Mot de passe <input id="loginPass" type="password" placeholder="••••••••"></label>
       <button class="btn primary" onclick="login()">Se connecter</button>
     </div>
@@ -168,19 +163,7 @@
 <div id="appShell" class="app" style="display:none;">
   <aside>
     <div class="brand-box">
-      <div class="logo-slot" id="logoSlot">
-        <svg width="40" height="32" viewBox="0 0 64 50" aria-label="Holcim mark">
-          <defs>
-            <linearGradient id="hg2" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#8cc63f"/>
-              <stop offset="55%" stop-color="#00a3ad"/>
-              <stop offset="100%" stop-color="#0072bc"/>
-            </linearGradient>
-          </defs>
-          <path d="M18 42a12 12 0 0 1-12-12V18h9v12a3 3 0 0 0 3 3h10v9H18zm18-34h10a12 12 0 0 1 12 12v12h-9V20a3 3 0 0 0-3-3H36V8z" fill="url(#hg2)"/>
-          <rect x="24" y="17" width="16" height="16" rx="3" fill="#0b2341"/>
-        </svg>
-      </div>
+      <div class="logo-slot" id="logoSlot"></div>
       <div>
         <div class="brand-title">HOLCIM • MT PULSE</div>
         <div class="brand-sub">BC3 & Démarreur AK3-EP</div>
@@ -188,9 +171,10 @@
     </div>
 
     <label class="no-print" style="font-size:11.5px;">
-      Importer Logo Holcim (PNG/JPG)
+      Aperçu local Logo Holcim (PNG/JPG)
       <input type="file" accept="image/*" onchange="uploadLogo(event)" style="padding:6px;font-size:11px;">
     </label>
+    <button class="btn no-print" style="padding:7px 10px;font-size:12px;" onclick="resetLogo()">Utiliser logo du dépôt</button>
 
     <nav class="nav no-print">
       <button class="active" onclick="openPanel('overview',this)">Tableau de bord</button>
@@ -340,6 +324,7 @@
 
 <script>
 const K_REP="gmp_reports_v3", K_USR="gmp_users_v3", K_SES="gmp_ses_v3", K_URL="gmp_url_v3", K_LOGO="gmp_logo_v3";
+const REPO_LOGO="./holcim-logo.jpg";
 const VIS=[["baguesOk","Bagues OK ?"],["serrageOk","Serrage câbles OK ?"],["turbineOk","Turbine OK ?"],["couverclesOk","Couvercles OK ?"],["chauffOk","Résistances chauffantes OK ?"],["filtreP","Filtre poussière OK ?"],["filtreC","Filtre charbons OK ?"],["secuOk","Sécurités OK ?"],["graissage","Graissage requis ?"]];
 const ST=[["niveau","Niveau électrolyte",["OK","Bas","Haut","Critique"]],["temp","Température eau",["Froide","Tiède","Chaude"]],["res","Résistance électrolyte",null],["eau","Eau ajoutée ?",["Non","Oui"]],["carb","Carbonate ajouté ?",["Non","Oui"]],["ct","Contacteur ligne OK ?",["Oui","Non"]],["essai","Essai à blanc OK ?",["Oui","Non"]],["cc","Court-circuitage OK ?",["Oui","Non"]],["agit","Agitateur OK ?",["Oui","Non"]]];
 
@@ -347,6 +332,27 @@ let users = JSON.parse(localStorage.getItem(K_USR)||"null");
 let session = JSON.parse(localStorage.getItem(K_SES)||"null");
 let reports = JSON.parse(localStorage.getItem(K_REP)||"[]");
 let charts = {};
+
+function fallbackSvg(){
+  return `<svg width="42" height="34" viewBox="0 0 64 50" aria-label="Holcim mark"><defs><linearGradient id="hg" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#8cc63f"/><stop offset="55%" stop-color="#00a3ad"/><stop offset="100%" stop-color="#0072bc"/></linearGradient></defs><path d="M18 42a12 12 0 0 1-12-12V18h9v12a3 3 0 0 0 3 3h10v9H18zm18-34h10a12 12 0 0 1 12 12v12h-9V20a3 3 0 0 0-3-3H36V8z" fill="url(#hg)"/><rect x="24" y="17" width="16" height="16" rx="3" fill="#0b2341"/></svg>`;
+}
+function renderLogo(){
+  const localImg = localStorage.getItem(K_LOGO);
+  const src = localImg || REPO_LOGO;
+  const imgHtml = `<img src="${src}" alt="Holcim Logo" onerror="this.parentElement.innerHTML=fallbackSvg()">`;
+  if(logoSlot) logoSlot.innerHTML = imgHtml;
+  if(authLogoSlot) authLogoSlot.innerHTML = imgHtml;
+}
+function uploadLogo(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{localStorage.setItem(K_LOGO,r.result);renderLogo();};
+  r.readAsDataURL(f);
+}
+function resetLogo(){
+  localStorage.removeItem(K_LOGO);
+  renderLogo();
+}
 
 async function hash(s){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -370,17 +376,6 @@ async function login(){
   startApp();
 }
 function logout(){localStorage.removeItem(K_SES);location.reload();}
-
-function uploadLogo(e){
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{localStorage.setItem(K_LOGO,r.result);renderLogo();};
-  r.readAsDataURL(f);
-}
-function renderLogo(){
-  const img=localStorage.getItem(K_LOGO);
-  if(img) logoSlot.innerHTML=`<img src="${img}" alt="Holcim Logo">`;
-}
 
 function openPanel(id,btn){
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
@@ -521,7 +516,7 @@ function startApp(){
   renderUsers();
   renderAll();
 }
-(async()=>{await ensureAdmin(); if(session) startApp();})();
+(async()=>{await ensureAdmin(); renderLogo(); if(session) startApp();})();
 </script>
 </body>
 </html>
