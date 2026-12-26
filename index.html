@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapport & Suivi — 236 VE 68 ME01 (BC3)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--bg:#0b1220;--card:#131d33;--card2:#0f172a;--txt:#f8fafc;--mut:#94a3b8;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--bdr:#263554;}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Segoe UI,Arial;background:var(--bg);color:var(--txt);padding:14px;}
+    .wrap{max-width:1240px;margin:auto;display:grid;gap:14px;}
+    .card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;}
+    h1,h2,h3{margin:0 0 10px;}
+    .sub{color:var(--mut);font-size:.9rem;}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+    .tab{padding:9px 14px;border-radius:8px;border:1px solid var(--bdr);background:var(--card2);color:var(--txt);cursor:pointer;font-weight:600;}
+    .tab.active{background:#0284c7;border-color:#0284c7;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+    .kpi{background:var(--card2);border:1px solid var(--bdr);border-radius:8px;padding:10px;}
+    .kpi small{color:var(--mut);display:block;}
+    .kpi strong{color:var(--acc);}
+    label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:#cbd5e1;}
+    input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:6px;padding:7px 8px;font-size:.9rem;}
+    .charbons-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;}
+    .bague-box{background:var(--card2);border:1px solid var(--bdr);border-radius:10px;padding:10px;}
+    .c-row{display:grid;grid-template-columns:1.3fr .9fr 1.2fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b;font-size:.85rem;}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+    button.btn{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;}
+    button.sec{background:#334155;}
+    button.danger{background:#991b1b;}
+    table{width:100%;border-collapse:collapse;font-size:.86rem;}
+    th,td{border-bottom:1px solid var(--bdr);padding:8px;text-align:left;}
+    .hidden{display:none;}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Suivi & Rapport — Ventilateur Tirage Filtre BC3 (236 VE 68 ME01)</h1>
+    <div class="sub">ABB 1530 kW • 5500 V • Rotor 1290 V / 715 A • Roulements NU234+6234MC3 • Starter AK3-EP (236DU68CT01, 50 kg Carbonate Sodium)</div>
+    <div class="grid" style="margin-top:10px;">
+      <div class="kpi"><small>Rapports enregistrés</small><strong id="kpiCount">0</strong></div>
+      <div class="kpi"><small>Total changements balais (1-15)</small><strong id="kpiBalais">0</strong></div>
+      <div class="kpi"><small>Balai le plus changé</small><strong id="kpiTopBalai">-</strong></div>
+      <div class="kpi"><small>Dernière résistance électrolyte</small><strong id="kpiRes">-</strong></div>
+    </div>
+    <div class="tabs" style="margin-top:12px;">
+      <button class="tab active" onclick="showTab('formTab',this)">1. Rapport & Contrôle</button>
+      <button class="tab" onclick="showTab('statsTab',this)">2. Statistiques (Tableau de bord)</button>
+      <button class="tab" onclick="showTab('histTab',this)">3. Historique</button>
+    </div>
+  </div>
+
+  <!-- ONGLET 1: RAPPORT -->
+  <div id="formTab" class="card">
+    <h2>Nouveau Rapport d'Intervention</h2>
+    <div class="grid">
+      <label>Date intervention <input type="date" id="rDate"></label>
+      <label>Technicien / Équipe <input type="text" id="rTech" placeholder="ex: Ayoub / Tariq / Abdelghani"></label>
+      <label>État global moteur
+        <select id="rGlobal"><option>Bon</option><option>À surveiller</option><option>Critique</option></select>
+      </label>
+    </div>
+
+    <h3 style="margin-top:16px;">A. Mesures d'Isolement (Stator & Rotor)</h3>
+    <div class="grid">
+      <label>Isolement Stator mesuré ? <select id="isoStatorOk"><option value="Oui">Oui</option><option value="Non">Non</option></select></label>
+      <label>Valeur Stator (MΩ / GΩ) <input type="text" id="isoStatorVal" placeholder="ex: 1.8 GΩ"></label>
+      <label>Isolement Rotor mesuré ? <select id="isoRotorOk"><option value="Oui">Oui</option><option value="Non">Non</option></select></label>
+      <label>Valeur Rotor (MΩ / GΩ) <input type="text" id="isoRotorVal" placeholder="ex: 650 MΩ"></label>
+    </div>
+
+    <h3 style="margin-top:16px;">B. Contrôle Visuel Moteur & Filtres (Oui / Non)</h3>
+    <div class="grid" id="visuelGrid"></div>
+
+    <h3 style="margin-top:16px;">C. Charbons & Porte-balais (15 Balais : 3 Bagues × 5)</h3>
+    <div class="sub" style="margin-bottom:8px;">Bague 1 (U): #1–#5 • Bague 2 (V): #6–#10 • Bague 3 (W): #11–#15 — coche <b>Oui</b> si changé lors de ce rapport.</div>
+    <div class="charbons-grid" id="charbonsGrid"></div>
+
+    <h3 style="margin-top:16px;">D. Démarreur AK3-EP (236DU68CT01)</h3>
+    <div class="grid" id="starterGrid"></div>
+
+    <label style="margin-top:12px;">Observations / Actions à planifier
+      <textarea id="rNotes" rows="2" placeholder="Remarques générales..."></textarea>
+    </label>
+
+    <div class="actions">
+      <button class="btn" onclick="saveReport()">Enregistrer le rapport & mettre à jour les stats</button>
+      <button class="btn sec" onclick="exportJSON()">Exporter JSON</button>
+      <label class="btn sec" style="cursor:pointer;">Importer JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;"></label>
+    </div>
+  </div>
+
+  <!-- ONGLET 2: STATS -->
+  <div id="statsTab" class="card hidden">
+    <h2>Tableau de bord — Statistiques</h2>
+    <div class="grid">
+      <div class="card"><h3>Changements par Charbon (#1 à #15)</h3><canvas id="chBalais"></canvas></div>
+      <div class="card"><h3>Conformité Contrôles (Oui / Non)</h3><canvas id="chOuiNon"></canvas></div>
+      <div class="card"><h3>Résistance Électrolyte par Date</h3><canvas id="chRes"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ONGLET 3: HISTORIQUE -->
+  <div id="histTab" class="card hidden">
+    <h2>Historique des Rapports</h2>
+    <div style="overflow:auto;">
+      <table>
+        <thead><tr><th>Date</th><th>Tech</th><th>État</th><th>Iso Stator/Rotor</th><th>Balais changés</th><th>Résistance</th><th>Action</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "mt_236ve68me01_reports_v1";
+const VISUEL_FIELDS = [
+  ["baguesOk", "État bagues (3 phases) OK ?"],
+  ["serrageOk", "Serrage câbles / connexions OK ?"],
+  ["turbineOk", "Turbine / ventilation moteur OK ?"],
+  ["couverclesOk", "Couvercles / étanchéité OK ?"],
+  ["resChauffOk", "Résistances chauffantes OK ?"],
+  ["filtrePoussierOk", "Filtre poussière (filtre) nettoyé/OK ?"],
+  ["filtreCharbonOk", "Filtre poussière charbons nettoyé/OK ?"],
+  ["secuOk", "Sécurités (vibrations/températures) OK ?"],
+  ["graissageNeed", "Graissage roulements nécessaire ?"]
+];
+const STARTER_FIELDS = [
+  ["niveau", "Niveau électrolyte", "select", ["OK","Bas","Haut","Critique"]],
+  ["tempEau", "Température eau", "select", ["Froide","Tiède","Chaude"]],
+  ["resElec", "Résistance électrolyte (valeur)", "text", "ex: 11.8"],
+  ["ajoutEau", "Eau ajoutée ?", "select", ["Non","Oui"]],
+  ["ajoutCarb", "Carbonate sodium ajouté ?", "select", ["Non","Oui"]],
+  ["ctLigne", "Contacteur de ligne OK ?", "select", ["Oui","Non"]],
+  ["essaiBlanc", "Essai à blanc (descente/montée) OK ?", "select", ["Oui","Non"]],
+  ["ccOk", "Court-circuitage auto OK ?", "select", ["Oui","Non"]],
+  ["agitateurOk", "Agitateur OK ?", "select", ["Oui","Non"]]
+];
+
+let reports = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+let charts = {};
+
+function initForm() {
+  document.getElementById("rDate").value = new Date().toISOString().slice(0,10);
+
+  document.getElementById("visuelGrid").innerHTML = VISUEL_FIELDS.map(([k, lbl]) => `
+    <label>${lbl} <select id="v_${k}"><option value="Oui">Oui</option><option value="Non">Non</option></select></label>
+  `).join("");
+
+  const bagues = [
+    {name:"Bague 1 (U)", start:1},
+    {name:"Bague 2 (V)", start:6},
+    {name:"Bague 3 (W)", start:11}
+  ];
+  document.getElementById("charbonsGrid").innerHTML = bagues.map(b => `
+    <div class="bague-box">
+      <strong>${b.name}</strong>
+      ${[0,1,2,3,4].map(i => {
+        const num = b.start + i;
+        return `<div class="c-row">
+          <span>Charbon #${num}</span>
+          <select id="c_chg_${num}"><option value="Non">Non</option><option value="Oui">Oui</option></select>
+          <input id="c_note_${num}" placeholder="note...">
+        </div>`;
+      }).join("")}
+    </div>
+  `).join("");
+
+  document.getElementById("starterGrid").innerHTML = STARTER_FIELDS.map(([k, lbl, type, opts]) => {
+    if (type === "select") {
+      return `<label>${lbl} <select id="s_${k}">${opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`;
+    }
+    return `<label>${lbl} <input id="s_${k}" placeholder="${opts}"></label>`;
+  }).join("");
+}
+
+function saveReport() {
+  const charbons = [];
+  for (let i=1; i<=15; i++) {
+    charbons.push({
+      id: i,
+      changed: document.getElementById(`c_chg_${i}`).value === "Oui",
+      note: document.getElementById(`c_note_${i}`).value.trim()
+    });
+  }
+  const visuel = {};
+  VISUEL_FIELDS.forEach(([k]) => visuel[k] = document.getElementById(`v_${k}`).value);
+  const starter = {};
+  STARTER_FIELDS.forEach(([k]) => starter[k] = document.getElementById(`s_${k}`).value);
+
+  const rep = {
+    id: Date.now(),
+    date: document.getElementById("rDate").value || new Date().toISOString().slice(0,10),
+    tech: document.getElementById("rTech").value.trim() || "-",
+    globalState: document.getElementById("rGlobal").value,
+    isoStatorOk: document.getElementById("isoStatorOk").value,
+    isoStatorVal: document.getElementById("isoStatorVal").value.trim(),
+    isoRotorOk: document.getElementById("isoRotorOk").value,
+    isoRotorVal: document.getElementById("isoRotorVal").value.trim(),
+    visuel,
+    charbons,
+    starter,
+    notes: document.getElementById("rNotes").value.trim()
+  };
+
+  reports.unshift(rep);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+  for (let i=1; i<=15; i++) { document.getElementById(`c_chg_${i}`).value="Non"; document.getElementById(`c_note_${i}`).value=""; }
+  document.getElementById("rNotes").value = "";
+  renderAll();
+  alert("تم تسجيل الرابور وتحديث الإحصائيات.");
+}
+
+function deleteReport(id) {
+  reports = reports.filter(r => r.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+  renderAll();
+}
+
+function renderAll() {
+  document.getElementById("kpiCount").textContent = reports.length;
+  const counts = Array(15).fill(0);
+  reports.forEach(r => r.charbons.forEach((c, idx) => { if (c.changed) counts[idx]++; }));
+  const totalBalais = counts.reduce((a,b)=>a+b,0);
+  document.getElementById("kpiBalais").textContent = totalBalais;
+  const maxVal = Math.max(...counts);
+  const topIdx = counts.indexOf(maxVal);
+  document.getElementById("kpiTopBalai").textContent = totalBalais ? `#${topIdx+1} (${maxVal}×)` : "-";
+  const lastRes = reports.find(r => r.starter?.resElec)?.starter?.resElec;
+  document.getElementById("kpiRes").textContent = lastRes || "-";
+
+  document.getElementById("histBody").innerHTML = reports.map(r => {
+    const chList = r.charbons.filter(c=>c.changed).map(c=>`#${c.id}`).join(", ") || "-";
+    return `<tr>
+      <td>${r.date}</td><td>${r.tech}</td><td>${r.globalState}</td>
+      <td>${r.isoStatorOk}/${r.isoRotorOk}</td><td>${chList}</td><td>${r.starter.resElec||"-"}</td>
+      <td><button class="tab danger" onclick="deleteReport(${r.id})">Suppr</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" class="sub">Aucun rapport pour l'instant.</td></tr>`;
+
+  drawChart("chBalais", "bar", {
+    labels: Array.from({length:15},(_,i)=>`#${i+1}`),
+    datasets: [{label:"Changements",data:counts,backgroundColor:"#38bdf8"}]
+  });
+
+  let oui=0, non=0;
+  reports.forEach(r => {
+    [r.isoStatorOk, r.isoRotorOk, ...Object.values(r.visuel)].forEach(v => v==="Oui"?oui++:non++);
+  });
+  drawChart("chOuiNon", "doughnut", {
+    labels:["Oui","Non"],
+    datasets:[{data:[oui,non],backgroundColor:["#22c55e","#ef4444"]}]
+  });
+
+  const chron = [...reports].reverse().filter(r => r.starter.resElec && !isNaN(parseFloat(r.starter.resElec)));
+  drawChart("chRes", "line", {
+    labels: chron.map(r=>r.date),
+    datasets:[{label:"Résistance",data:chron.map(r=>parseFloat(r.starter.resElec)),borderColor:"#f59e0b",tension:.25}]
+  });
+}
+
+function drawChart(id, type, data) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id).getContext("2d"), {
+    type, data, options:{responsive:true,plugins:{legend:{display:type==="doughnut"}}}
+  });
+}
+
+function showTab(id, btn) {
+  ["formTab","statsTab","histTab"].forEach(t => document.getElementById(t).classList.toggle("hidden", t!==id));
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAll();
+}
+
+function exportJSON() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(reports,null,2)],{type:"application/json"}));
+  a.download = "rapport-236VE68ME01.json";
+  a.click();
+}
+
+function importJSON(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = JSON.parse(rd.result);
+      if (Array.isArray(data)) { reports = data; localStorage.setItem(STORAGE_KEY, JSON.stringify(reports)); renderAll(); alert("Import OK"); }
+    } catch { alert("Fichier JSON invalide"); }
+  };
+  rd.readAsText(f);
+}
+
+initForm();
+renderAll();
+</script>
+</body>
+</html>
