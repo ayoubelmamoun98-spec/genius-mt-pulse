@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GENIUS MT PULSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root{
@@ -12,19 +15,18 @@
       --green:#78be20;--line:#cbd5e1;--radius:10px;
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+    body{margin:0;font-family:"Plus Jakarta Sans","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
     .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef2f6;}
-    .login-box{width:100%;max-width:390px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:var(--radius);padding:28px;box-shadow:0 8px 24px rgba(15,23,42,.06);}
-    .login-logo{height:44px;display:flex;align-items:center;margin-bottom:14px;}
-    .login-logo img{max-height:44px;max-width:170px;object-fit:contain;}
-    .login-title{margin:0;font-size:19px;font-weight:700;color:var(--navy);letter-spacing:.3px;}
-    .login-sub{margin:4px 0 20px;font-size:12.5px;color:var(--muted);}
+    .login-box{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:var(--radius);padding:32px 28px;box-shadow:0 8px 24px rgba(15,23,42,.06);}
+    .login-logo{min-height:76px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+    .login-logo img{max-height:76px;max-width:260px;width:auto;object-fit:contain;}
+    .login-title{margin:0 0 22px;font-size:24px;font-weight:800;color:var(--navy);letter-spacing:1.4px;text-align:center;}
     .shell{display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
     aside{background:var(--surface);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;overflow-y:auto;}
-    .side-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);}
-    .side-logo{width:54px;height:38px;display:grid;place-items:center;flex-shrink:0;}
+    .side-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+    .side-logo{width:76px;height:52px;display:grid;place-items:center;flex-shrink:0;}
     .side-logo img{max-width:100%;max-height:100%;object-fit:contain;}
-    .side-title{font-size:13.5px;font-weight:700;color:var(--navy);}
+    .side-title{font-size:14px;font-weight:800;color:var(--navy);letter-spacing:.6px;}
     .side-sub{font-size:11px;color:var(--muted);}
     .motor-bar{display:flex;gap:6px;align-items:center;}
     .motor-bar select{flex:1;padding:8px 9px;font-size:12.5px;}
@@ -38,7 +40,7 @@
     .header h1{margin:0;font-size:18px;color:var(--navy);}
     .header p{margin:3px 0 0;font-size:12px;color:var(--muted);}
     .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-    .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;}
+    .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
     .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;}
     .btn.accent{background:var(--blue);border-color:var(--blue);color:#fff;}
     .btn.ok{background:var(--green);border-color:var(--green);color:#0f172a;}
@@ -53,7 +55,7 @@
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
     .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;}
     label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#334155;}
-    input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font-size:13px;}
+    input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font-size:13px;font-family:inherit;}
     .bague-box{border:1px solid var(--line);border-radius:var(--radius);padding:12px;background:#fafbfd;}
     .bague-title{font-weight:700;font-size:13px;color:var(--navy);margin-bottom:10px;}
     .charbons-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
@@ -88,9 +90,8 @@
   <div class="login-box">
     <div class="login-logo" id="loginLogo"></div>
     <h1 class="login-title">GENIUS MT PULSE</h1>
-    <p class="login-sub">Accès réservé — Maintenance MT 5.5 kV</p>
-    <div style="display:grid;gap:12px;">
-      <label>Compte <input id="loginEmail" type="email" placeholder="ayoub.elmamoun@holcim.com" autocomplete="username"></label>
+    <div style="display:grid;gap:14px;">
+      <label>Utilisateur <input id="loginEmail" type="email" placeholder="Email@holcim.com" autocomplete="username"></label>
       <label>Mot de passe <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"></label>
       <button class="btn primary" onclick="login()">Connexion</button>
     </div>
@@ -220,7 +221,7 @@
         <h2>Gestion des comptes & mots de passe (Admin)</h2>
         <div class="grid-2">
           <label>Nom <input id="newUName" placeholder="ex: Tariq"></label>
-          <label>Email <input id="newUEmail" placeholder="prenom.nom@holcim.com"></label>
+          <label>Email <input id="newUEmail" placeholder="Email@holcim.com"></label>
           <label>Rôle
             <select id="newURole">
               <option value="Technicien">Technicien (saisie, PDF, envoi)</option>
@@ -241,7 +242,7 @@
       <div class="card">
         <h2>Paramètres compte & synchronisation</h2>
         <div class="grid-2">
-          <label>Destinataire email rapport <input id="mailTo" placeholder="ayoub.elmamoun@holcim.com"></label>
+          <label>Destinataire email rapport <input id="mailTo" placeholder="Email@holcim.com"></label>
           <label>URL Google Sheets (Apps Script) <input id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
           <label>Nouveau mot de passe <input id="chgPass" type="password" placeholder="min 6 caractères"></label>
           <label>Importer sauvegarde JSON <input type="file" accept=".json" onchange="importJSON(event)"></label>
@@ -273,7 +274,7 @@
 </div>
 
 <script>
-const K_USERS="gmp_users_v5", K_SES="gmp_ses_v5", K_MOTORS="gmp_motors_v5", K_ACTIVE="gmp_active_v5", K_REPS="gmp_reps_v5", K_PREFS="gmp_prefs_v5";
+const K_USERS="gmp_users_v8", K_SES="gmp_ses_v8", K_MOTORS="gmp_motors_v8", K_ACTIVE="gmp_active_v8", K_REPS="gmp_reps_v8", K_PREFS="gmp_prefs_v8";
 const LOGO_SRC="./holcim-logo.jpg";
 
 const DEFAULT_MOTORS=[
@@ -440,7 +441,7 @@ async function savePrefs(){
 }
 function sendReportMail(){
   const m=currentMotor(), last=reports.find(r=>r.motorId===m.id);
-  const to=encodeURIComponent(prefs.mailTo||"ayoub.elmamoun@holcim.com");
+  const to=encodeURIComponent(prefs.mailTo||"");
   const subject=encodeURIComponent(`Rapport MT — ${m.tag} (${last?last.date:""})`);
   const body=encodeURIComponent(last?JSON.stringify(last,null,2):"Aucun rapport.");
   window.location.href=`mailto:${to}?subject=${subject}&body=${body}`;
