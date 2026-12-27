@@ -4,26 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GENIUS MT PULSE</title>
+  <meta name="application-name" content="GENIUS MT PULSE" />
+  <meta property="og:title" content="GENIUS MT PULSE" />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root{
-      --bg:#f3f5f8;--surface:#ffffff;--surface-2:#f8fafc;--ink:#0f172a;
+      --bg:#eef2f6;--surface:#ffffff;--surface-2:#f8fafc;--ink:#0f172a;
       --muted:#64748b;--navy:#0b2341;--blue:#0072bc;--teal:#0099a8;
-      --green:#78be20;--line:#cbd5e1;--radius:10px;
+      --green:#16a34a;--amber:#d97706;--red:#dc2626;--line:#cbd5e1;--radius:12px;
     }
     *{box-sizing:border-box}
     body{margin:0;font-family:"Plus Jakarta Sans","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
-    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef2f6;}
-    .login-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:var(--radius);padding:32px 28px;box-shadow:0 8px 24px rgba(15,23,42,.06);}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;}
+    .login-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:var(--radius);padding:32px 28px;box-shadow:0 12px 32px rgba(15,23,42,.08);}
     .login-logo{min-height:76px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
     .login-logo img{max-height:76px;max-width:260px;width:auto;object-fit:contain;}
     .login-title{margin:0 0 20px;font-size:24px;font-weight:800;color:var(--navy);letter-spacing:1.4px;text-align:center;}
     .link-btn{all:unset;cursor:pointer;color:var(--blue);font-size:12.5px;font-weight:600;text-align:center;}
     .link-btn:hover{text-decoration:underline;}
-    .shell{display:grid;grid-template-columns:285px 1fr;min-height:100vh;}
+    .shell{display:grid;grid-template-columns:290px 1fr;min-height:100vh;}
     aside{background:var(--surface);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;overflow-y:auto;}
     .side-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line);}
     .side-logo{width:72px;height:50px;display:grid;place-items:center;flex-shrink:0;}
@@ -38,23 +41,28 @@
     .nav button{all:unset;cursor:pointer;padding:9px 11px;border-radius:8px;font-size:13px;font-weight:600;color:#334155;}
     .nav button:hover{background:#f1f5f9;}
     .nav button.active{background:var(--navy);color:#fff;}
-    main{padding:20px 24px;max-width:1400px;width:100%;margin:0 auto;}
-    .header{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    main{padding:20px 24px;max-width:1420px;width:100%;margin:0 auto;}
+    .header{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;box-shadow:0 4px 14px rgba(15,23,42,.04);}
     .header h1{margin:0;font-size:18px;color:var(--navy);}
     .header p{margin:3px 0 0;font-size:12px;color:var(--muted);}
     .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-    .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+    .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;}
     .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;}
     .btn.accent{background:var(--blue);border-color:var(--blue);color:#fff;}
-    .btn.ok{background:var(--green);border-color:var(--green);color:#0f172a;}
+    .btn.ok{background:var(--green);border-color:var(--green);color:#fff;}
     .panel{display:none;}
     .panel.active{display:block;}
     .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px;}
-    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;border-left:4px solid var(--blue);}
     .kpi span{font-size:11.5px;color:var(--muted);display:block;}
     .kpi strong{font-size:20px;color:var(--navy);margin-top:4px;display:block;}
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
-    .card h2{margin:0 0 12px;font-size:15px;color:var(--navy);border-bottom:1px solid #e2e8f0;padding-bottom:8px;}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,23,42,.03);}
+    .card h2{margin:0 0 12px;font-size:15px;color:var(--navy);border-bottom:1px solid #e2e8f0;padding-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#334155;margin-bottom:12px;}
+    .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;}
+    .alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+    .alert-item{padding:10px 12px;border-radius:8px;font-size:12.5px;border-left:4px solid var(--amber);background:#fffbeb;color:#78350f;}
+    .alert-item.crit{border-left-color:var(--red);background:#fef2f2;color:#7f1d1d;}
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
     .grid-3{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:14px;}
     label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#334155;}
@@ -63,9 +71,9 @@
     .bague-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;}
     .bague-title{font-weight:800;font-size:13.5px;color:var(--navy);}
     .bague-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
-    .balai-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;}
+    .balai-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;}
     .balai-card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px;font-size:11.5px;}
-    .balai-card.changed{border-color:#dc2626;background:#fef2f2;}
+    .balai-card.changed{border-color:var(--red);background:#fef2f2;}
     .balai-num{font-weight:700;color:var(--navy);margin-bottom:4px;}
     .balai-card select,.balai-card input{padding:4px 6px;font-size:11px;margin-bottom:4px;}
     table{width:100%;border-collapse:collapse;font-size:12.5px;}
@@ -74,6 +82,7 @@
     .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;place-items:center;padding:16px;z-index:50;}
     .modal-backdrop.open{display:grid;}
     .modal{width:100%;max-width:600px;background:#fff;border-radius:var(--radius);border:1px solid var(--line);padding:20px;max-height:92vh;overflow-y:auto;}
+    .pdf-sheet{display:none;background:#fff;padding:20px;}
     @media (max-width:980px){
       .shell{grid-template-columns:1fr;}
       aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);}
@@ -82,10 +91,11 @@
       .grid-3{grid-template-columns:1fr;}
     }
     @media print{
-      aside,.no-print,.modal-backdrop{display:none !important;}
-      .shell{grid-template-columns:1fr;}
+      aside,.no-print,.modal-backdrop,.shell>main>.header,.shell>main>.panel{display:none !important;}
+      body.printing-report .pdf-sheet{display:block !important;}
+      body:not(.printing-report) .shell>main>.header,
+      body:not(.printing-report) .shell>main>.panel.active{display:block !important;}
       body{background:#fff;}
-      .card,.header,.kpi{box-shadow:none;break-inside:avoid;}
     }
   </style>
 </head>
@@ -107,24 +117,24 @@
 <div id="forcePassModal" class="modal-backdrop">
   <div class="modal">
     <h2 style="margin:0 0 10px;color:var(--navy);">Changement de mot de passe obligatoire</h2>
-    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Veuillez définir votre nouveau mot de passe deux fois pour activer votre accès.</p>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Saisissez votre nouveau mot de passe deux fois pour activer l'accès.</p>
     <div style="display:grid;gap:10px;">
       <label>Nouveau mot de passe <input id="fp1" type="password" placeholder="min 6 caractères"></label>
       <label>Confirmer le mot de passe <input id="fp2" type="password" placeholder="min 6 caractères"></label>
-      <button class="btn primary" onclick="applyForcePass()">Valider le mot de passe</button>
+      <button class="btn primary" onclick="applyForcePass()">Valider</button>
     </div>
   </div>
 </div>
 
 <div id="forgotModal" class="modal-backdrop">
   <div class="modal">
-    <h2 style="margin:0 0 10px;color:var(--navy);">Réinitialisation du mot de passe</h2>
-    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Saisissez votre email professionnel pour préparer la demande à l'administrateur.</p>
+    <h2 style="margin:0 0 10px;color:var(--navy);">Mot de passe oublié</h2>
+    <p id="forgotStatus" style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Une notification automatique sera envoyée si la synchronisation est configurée.</p>
     <div style="display:grid;gap:10px;">
       <label>Email professionnel <input id="fgEmail" type="email" placeholder="Email@holcim.com"></label>
       <div class="toolbar" style="justify-content:flex-end;">
         <button class="btn" onclick="forgotModal.classList.remove('open')">Fermer</button>
-        <button class="btn accent" onclick="sendForgotMail()">Envoyer demande par email</button>
+        <button class="btn accent" onclick="sendForgotAuto()">Notifier l'Admin</button>
       </div>
     </div>
   </div>
@@ -136,27 +146,24 @@
       <div class="side-logo" id="sideLogo"></div>
       <div>
         <div class="side-title">GENIUS MT PULSE</div>
-        <div class="side-sub" id="sideRole"></div>
+        <div class="side-sub" id="sideAdminFlag"></div>
       </div>
     </div>
-
     <label class="no-print">Moteur MT (5.5 kV)
       <div class="motor-bar">
         <select id="motorSelect" onchange="switchMotor(this.value)"></select>
         <button class="btn-icon" id="btnAddMotor" title="Ajouter un moteur" onclick="openMotorModal()">+</button>
       </div>
     </label>
-
     <div class="tree-label" id="treeMotorLabel"></div>
     <nav class="nav no-print">
       <button class="active" onclick="showPanel('dash',this)">Tableau de bord</button>
       <button onclick="showPanel('rapport',this)">Contrôle, Bagues & Balais</button>
       <button onclick="showPanel('starter',this)">Démarreur AK3-EP</button>
-      <button onclick="showPanel('stats',this)">Statistiques</button>
+      <button onclick="showPanel('stats',this)">Statistiques & Clés</button>
       <button onclick="showPanel('archive',this)">Historique & Archives</button>
       <button onclick="showPanel('admin',this)">Comptes & Export</button>
     </nav>
-
     <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:12px;">
       <div id="sessionName" style="font-weight:700;"></div>
       <div id="sessionTitle" style="color:var(--blue);font-weight:600;"></div>
@@ -172,13 +179,15 @@
         <p id="motorMeta"></p>
       </div>
       <div class="toolbar no-print">
-        <select id="yearFilter" onchange="renderDashboard()" style="width:auto;"></select>
-        <button class="btn ok" onclick="window.print()">PDF / Imprimer</button>
-        <button class="btn accent" onclick="sendReportMail()">Envoyer rapport</button>
+        <label style="flex-direction:row;align-items:center;gap:4px;margin:0;">Du <input type="date" id="pdfFrom" style="width:auto;padding:6px 8px;"></label>
+        <label style="flex-direction:row;align-items:center;gap:4px;margin:0;">Au <input type="date" id="pdfTo" style="width:auto;padding:6px 8px;"></label>
+        <button class="btn ok" onclick="exportMotorPDF()">PDF complet moteur</button>
+        <button class="btn accent" onclick="sendReportAuto()">Notifier rapport</button>
       </div>
     </div>
 
     <section id="panel-dash" class="panel active">
+      <div class="alerts" id="alertsBox"></div>
       <div class="kpis">
         <div class="kpi"><span>Rapports enregistrés</span><strong id="kCount">0</strong></div>
         <div class="kpi"><span>Balais changés</span><strong id="kChanged">0</strong></div>
@@ -213,17 +222,14 @@
           <label>Valeur Rotor <input id="isoRotorVal" placeholder="ex: 650 MΩ"></label>
         </div>
       </div>
-
       <div class="card">
         <h2>3 Bagues (côte à côte) • Porte-balais • Balais</h2>
         <div class="grid-3" id="baguesGrid"></div>
       </div>
-
       <div class="card">
         <h2>Contrôle visuel</h2>
         <div class="grid-2" id="visualGrid"></div>
       </div>
-
       <div class="card">
         <h2>Observations & Actions</h2>
         <textarea id="fNotes" rows="3" placeholder="Remarques, consignation, pièces à prévoir..."></textarea>
@@ -242,6 +248,14 @@
     </section>
 
     <section id="panel-stats" class="panel">
+      <div class="card">
+        <h2>Clés de lecture & seuils (Alarmes / Défauts)</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--green)"></i>Conforme / OK</span>
+          <span><i class="dot" style="background:var(--amber)"></i>Alarme / À surveiller / Échéance proche (&le; 15 j)</span>
+          <span><i class="dot" style="background:var(--red)"></i>Défaut / Critique / Isolement Non OK</span>
+        </div>
+      </div>
       <div class="grid-3">
         <div class="card"><h2>Changements balais</h2><canvas id="chBrushes"></canvas></div>
         <div class="card"><h2>Conformité</h2><canvas id="chOk"></canvas></div>
@@ -263,7 +277,7 @@
 
     <section id="panel-admin" class="panel">
       <div class="card" id="adminUsersCard">
-        <h2>Gestion des comptes, titres & mots de passe (Admin)</h2>
+        <h2>Gestion des comptes, titres & droits Admin</h2>
         <div class="grid-2">
           <label>Nom <input id="newUName" placeholder="ex: Tariq"></label>
           <label>Email <input id="newUEmail" placeholder="Email@holcim.com"></label>
@@ -281,41 +295,42 @@
             </select>
           </label>
           <label id="customTitleWrap" style="display:none;">Titre personnalisé <input id="newUCustomTitle" placeholder="Saisir le titre"></label>
-          <label>Accès système
-            <select id="newURole">
-              <option value="Technicien">Technicien (saisie, PDF, envoi)</option>
-              <option value="Admin">Admin (gestion complète)</option>
+          <label>Admin
+            <select id="newUAdmin">
+              <option value="Non">Non</option>
+              <option value="Oui">Oui</option>
             </select>
           </label>
           <label>Mot de passe initial <input id="newUPass" type="password" placeholder="min 6 caractères"></label>
         </div>
-        <button class="btn primary no-print" style="margin-top:12px;" onclick="addAccount()">Créer le compte (changement forcé au 1er login)</button>
-
+        <button class="btn primary no-print" style="margin-top:12px;" onclick="addAccount()">Créer le compte</button>
         <div style="overflow:auto;margin-top:14px;">
           <table>
-            <thead><tr><th>Nom</th><th>Email</th><th>Titre</th><th>Accès</th><th>Action</th></tr></thead>
+            <thead><tr><th>Nom</th><th>Email</th><th>Titre</th><th>Admin</th><th>Action</th></tr></thead>
             <tbody id="usersRows"></tbody>
           </table>
         </div>
       </div>
 
       <div class="card">
-        <h2>Paramètres & synchronisation Google Sheets</h2>
+        <h2>Paramètres & synchronisation</h2>
         <div class="grid-2">
-          <label>Destinataire email rapport <input id="mailTo" placeholder="Email@holcim.com"></label>
-          <label>URL Google Sheets (Apps Script) <input id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+          <label>Email notification admin <input id="mailTo" placeholder="Email@holcim.com"></label>
+          <label>URL de synchronisation <input id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
           <label>Nouveau mot de passe <input id="chgPass" type="password" placeholder="min 6 caractères"></label>
           <label>Importer JSON <input type="file" accept=".json" onchange="importJSON(event)"></label>
         </div>
         <div class="toolbar no-print" style="margin-top:12px;">
           <button class="btn primary" onclick="savePrefs()">Enregistrer</button>
-          <button class="btn" onclick="syncSheets()">Envoyer vers Sheets</button>
-          <button class="btn" onclick="pullSheets()">Charger depuis Sheets</button>
+          <button class="btn" onclick="syncSheets()">Envoyer sauvegarde</button>
+          <button class="btn" onclick="pullSheets()">Charger sauvegarde</button>
         </div>
       </div>
     </section>
   </main>
 </div>
+
+<div id="pdfSheet" class="pdf-sheet"></div>
 
 <div id="motorModal" class="modal-backdrop">
   <div class="modal">
@@ -340,7 +355,7 @@
 </div>
 
 <script>
-const K_USERS="gmp_users_v9", K_SES="gmp_ses_v9", K_MOTORS="gmp_motors_v9", K_ACTIVE="gmp_active_v9", K_REPS="gmp_reps_v9", K_PREFS="gmp_prefs_v9";
+const K_USERS="gmp_users_v11", K_SES="gmp_ses_v11", K_MOTORS="gmp_motors_v11", K_ACTIVE="gmp_active_v11", K_REPS="gmp_reps_v11", K_PREFS="gmp_prefs_v11";
 const LOGO_SRC="./holcim-logo.jpg";
 
 const DEFAULT_MOTORS=[{
@@ -384,19 +399,19 @@ async function sha256(txt){
 }
 async function initSeed(){
   if(!users){
-    users=[{name:"Ayoub Elmamoun",email:"ayoub.elmamoun@holcim.com",title:"Responsable électrique",role:"Admin",mustChangePass:false,passHash:await sha256("Genius@2026")}];
+    users=[{name:"Ayoub Elmamoun",email:"ayoub.elmamoun@holcim.com",title:"Agent technique électrique",isAdmin:true,mustChangePass:false,passHash:await sha256("Genius@2026")}];
     localStorage.setItem(K_USERS,JSON.stringify(users));
   }
   if(!localStorage.getItem(K_MOTORS)) localStorage.setItem(K_MOTORS,JSON.stringify(motors));
 }
-function isAdmin(){return session && session.role==="Admin";}
+function isAdmin(){return Boolean(session && session.isAdmin);}
 
 async function login(){
   const email=loginEmail.value.trim().toLowerCase();
   const h=await sha256(loginPass.value);
   const u=users.find(x=>x.email.toLowerCase()===email && x.passHash===h);
   if(!u) return alert("Identifiants invalides.");
-  session={name:u.name,email:u.email,title:u.title||"Technicien",role:u.role};
+  session={name:u.name,email:u.email,title:u.title||"Agent technique électrique",isAdmin:Boolean(u.isAdmin)};
   localStorage.setItem(K_SES,JSON.stringify(session));
   if(u.mustChangePass){ forcePassModal.classList.add("open"); return; }
   bootApp();
@@ -411,33 +426,30 @@ async function applyForcePass(){
 }
 function openForgotModal(){
   fgEmail.value=loginEmail.value.trim();
+  forgotStatus.textContent="Notification automatique vers l'administrateur si la synchronisation est configurée.";
   forgotModal.classList.add("open");
 }
-function sendForgotMail(){
-  const em=fgEmail.value.trim();
+async function sendForgotAuto(){
+  const em=fgEmail.value.trim().toLowerCase();
   if(!em) return alert("Saisir votre email.");
-  const to=encodeURIComponent(prefs.mailTo||"ayoub.elmamoun@holcim.com");
-  window.location.href=`mailto:${to}?subject=${encodeURIComponent("GENIUS MT PULSE — Mot de passe oublié")}&body=${encodeURIComponent("Demande de réinitialisation pour : "+em)}`;
+  const url=(prefs.sheetsUrl||"").trim();
+  if(url){
+    await fetch(url,{method:"POST",mode:"no-cors",body:JSON.stringify({action:"forgot_password",email:em,to:prefs.mailTo||"ayoub.elmamoun@holcim.com",at:new Date().toISOString()})});
+    forgotStatus.textContent="Demande envoyée automatiquement à l'administrateur.";
+  }else{
+    window.location.href=`mailto:${encodeURIComponent(prefs.mailTo||"ayoub.elmamoun@holcim.com")}?subject=${encodeURIComponent("GENIUS MT PULSE — Mot de passe oublié")}&body=${encodeURIComponent("Demande pour : "+em)}`;
+  }
 }
 function logout(){localStorage.removeItem(K_SES);location.reload();}
+function toggleCustomTitle(){customTitleWrap.style.display=newUTitle.value==="Autre"?"flex":"none";}
 
-function toggleCustomTitle(){
-  customTitleWrap.style.display=newUTitle.value==="Autre"?"flex":"none";
-}
-
-function openMotorModal(){if(!isAdmin()) return alert("Réservé à l'Admin."); motorModal.classList.add("open");}
+function openMotorModal(){if(!isAdmin()) return alert("Admin : Non."); motorModal.classList.add("open");}
 function closeMotorModal(){motorModal.classList.remove("open");}
 function createMotor(){
   const tag=mTag.value.trim(), name=mName.value.trim();
   if(!tag||!name) return alert("Renseigner TAG et désignation.");
   const bpr=Math.max(1,parseInt(mBrushesPerRing.value||5,10));
-  const m={
-    id:"m_"+Date.now(),tag,name,
-    power:mPower.value.trim()||"—",volt:mVolt.value.trim()||"5500 V",
-    curr:mCurr.value.trim()||"—",speed:mSpeed.value.trim()||"—",
-    dim:mDim.value.trim()||"—",starter:mStarter.value.trim()||"AK3-EP",
-    brushesPerRing:bpr,holders:Math.max(1,parseInt(mHolders.value||bpr*3,10))
-  };
+  const m={id:"m_"+Date.now(),tag,name,power:mPower.value.trim()||"—",volt:mVolt.value.trim()||"5500 V",curr:mCurr.value.trim()||"—",speed:mSpeed.value.trim()||"—",dim:mDim.value.trim()||"—",starter:mStarter.value.trim()||"AK3-EP",brushesPerRing:bpr,holders:Math.max(1,parseInt(mHolders.value||bpr*3,10))};
   motors.push(m); localStorage.setItem(K_MOTORS,JSON.stringify(motors));
   activeMotorId=m.id; localStorage.setItem(K_ACTIVE,activeMotorId);
   closeMotorModal(); renderMotorHeader(); buildForms(); renderDashboard();
@@ -451,16 +463,8 @@ function renderMotorHeader(){
   treeMotorLabel.textContent=`${m.tag} • ${m.name}`;
   motorTitle.textContent=`${m.tag} — ${m.name}`;
   motorMeta.textContent=`${m.power} • ${m.volt} • ${m.curr} • ${m.starter}`;
-  motorSpecBox.innerHTML=`
-    <div><strong>Puissance:</strong> ${m.power}</div>
-    <div><strong>Tension:</strong> ${m.volt}</div>
-    <div><strong>Courant:</strong> ${m.curr}</div>
-    <div><strong>Vitesse:</strong> ${m.speed}</div>
-    <div><strong>Encombrement:</strong> ${m.dim}</div>
-    <div><strong>Porte-balais:</strong> ${m.holders} (${m.brushesPerRing}/bague × 3)</div>
-  `;
+  motorSpecBox.innerHTML=`<div><strong>Puissance:</strong> ${m.power}</div><div><strong>Tension:</strong> ${m.volt}</div><div><strong>Courant:</strong> ${m.curr}</div><div><strong>Vitesse:</strong> ${m.speed}</div><div><strong>Encombrement:</strong> ${m.dim}</div><div><strong>Porte-balais:</strong> ${m.holders} (${m.brushesPerRing}/bague × 3)</div>`;
 }
-
 function showPanel(id,btn){
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   document.getElementById("panel-"+id).classList.add("active");
@@ -468,48 +472,24 @@ function showPanel(id,btn){
   if(btn) btn.classList.add("active");
   renderDashboard();
 }
-
 function buildForms(){
   const m=currentMotor(), bpr=m.brushesPerRing||5;
   if(!fDate.value) fDate.value=new Date().toISOString().slice(0,10);
   visualGrid.innerHTML=VIS_ITEMS.map(([k,l])=>`<label>${l}<select id="v_${k}"><option>OK</option><option>Non OK</option></select></label>`).join("");
-
   baguesGrid.innerHTML=[1,2,3].map(ring=>`
     <div class="bague-box">
-      <div class="bague-head">
-        <span class="bague-title">Bague ${ring}</span>
-        <label style="flex-direction:row;align-items:center;gap:6px;margin:0;">État
-          <select id="ring_ok_${ring}" style="width:auto;padding:4px 8px;"><option>Oui</option><option>Non</option></select>
-        </label>
-      </div>
+      <div class="bague-head"><span class="bague-title">Bague ${ring}</span><label style="flex-direction:row;align-items:center;gap:6px;margin:0;">État <select id="ring_ok_${ring}" style="width:auto;padding:4px 8px;"><option>Oui</option><option>Non</option></select></label></div>
       <div class="bague-checks">
-        <label>Porte-balais OK
-          <select id="pb_ok_${ring}"><option>Oui</option><option>Non</option></select>
-        </label>
-        <label>Porte-balais changé
-          <select id="pb_chg_${ring}"><option>Non</option><option>Oui</option></select>
-        </label>
+        <label>Porte-balais OK <select id="pb_ok_${ring}"><option>Oui</option><option>Non</option></select></label>
+        <label>Porte-balais changé <select id="pb_chg_${ring}"><option>Non</option><option>Oui</option></select></label>
       </div>
       <div class="balai-list">
-        ${Array.from({length:bpr},(_,i)=>{
-          const idx=(ring-1)*bpr+i+1;
-          return `<div class="balai-card" id="bc_${idx}">
-            <div class="balai-num">Balai ${idx}</div>
-            <select id="b_chg_${idx}" onchange="toggleBalai(${idx})"><option value="Non">Non</option><option value="Oui">Oui</option></select>
-            <input id="b_note_${idx}" placeholder="obs">
-          </div>`;
-        }).join("")}
+        ${Array.from({length:bpr},(_,i)=>{const idx=(ring-1)*bpr+i+1; return `<div class="balai-card" id="bc_${idx}"><div class="balai-num">Balai ${idx}</div><select id="b_chg_${idx}" onchange="toggleBalai(${idx})"><option value="Non">Non</option><option value="Oui">Oui</option></select><input id="b_note_${idx}" placeholder="obs"></div>`;}).join("")}
       </div>
-    </div>
-  `).join("");
-
-  starterGrid.innerHTML=ST_ITEMS.map(([k,l,opts])=>opts
-    ? `<label>${l}<select id="s_${k}">${opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`
-    : `<label>${l}<input id="s_${k}" placeholder="ex: 11.8"></label>`).join("");
+    </div>`).join("");
+  starterGrid.innerHTML=ST_ITEMS.map(([k,l,opts])=>opts?`<label>${l}<select id="s_${k}">${opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`:`<label>${l}<input id="s_${k}" placeholder="ex: 11.8"></label>`).join("");
 }
-function toggleBalai(idx){
-  document.getElementById("bc_"+idx).classList.toggle("changed",document.getElementById("b_chg_"+idx).value==="Oui");
-}
+function toggleBalai(idx){document.getElementById("bc_"+idx).classList.toggle("changed",document.getElementById("b_chg_"+idx).value==="Oui");}
 
 function saveReport(){
   const m=currentMotor(), bpr=m.brushesPerRing||5, totalB=bpr*3;
@@ -518,121 +498,18 @@ function saveReport(){
   const brushes=Array.from({length:totalB},(_,i)=>{const n=i+1; return {id:n,changed:document.getElementById("b_chg_"+n).value==="Oui",note:document.getElementById("b_note_"+n).value.trim()};});
   const visual=Object.fromEntries(VIS_ITEMS.map(([k])=>[k,document.getElementById("v_"+k).value]));
   const starter=Object.fromEntries(ST_ITEMS.map(([k])=>[k,document.getElementById("s_"+k).value]));
-  reports.unshift({
-    id:Date.now(),motorId:m.id,motorTag:m.tag,motorName:m.name,
-    year:date.slice(0,4),date,nextMaint:fNextMaint.value||"",
-    author:session.name,title:session.title,email:session.email,
-    state:fState.value,isoStator:isoStator.value,isoStatorVal:isoStatorVal.value.trim(),
-    isoRotor:isoRotor.value,isoRotorVal:isoRotorVal.value.trim(),
-    rings,brushes,visual,starter,notes:fNotes.value.trim()
-  });
+  reports.unshift({id:Date.now(),motorId:m.id,motorTag:m.tag,motorName:m.name,year:date.slice(0,4),date,nextMaint:fNextMaint.value||"",author:session.name,title:session.title,email:session.email,state:fState.value,isoStator:isoStator.value,isoStatorVal:isoStatorVal.value.trim(),isoRotor:isoRotor.value,isoRotorVal:isoRotorVal.value.trim(),rings,brushes,visual,starter,notes:fNotes.value.trim()});
   localStorage.setItem(K_REPS,JSON.stringify(reports));
   renderDashboard(); alert("Rapport enregistré.");
 }
 function deleteReport(id){
-  if(!isAdmin()) return alert("Réservé à l'Admin.");
+  if(!isAdmin()) return alert("Admin : Non.");
   reports=reports.filter(r=>r.id!==id); localStorage.setItem(K_REPS,JSON.stringify(reports)); renderDashboard();
 }
 
-function renderDashboard(){
-  const m=currentMotor(), motorReps=reports.filter(r=>r.motorId===m.id);
-  const years=[...new Set([new Date().getFullYear().toString(),...motorReps.map(r=>r.year)])].sort().reverse();
-  const prev=yearFilter.value||"ALL";
-  yearFilter.innerHTML=`<option value="ALL">Toutes années</option>`+years.map(y=>`<option ${y===prev?"selected":""}>${y}</option>`).join("");
-  const list=yearFilter.value==="ALL"?motorReps:motorReps.filter(r=>r.year===yearFilter.value);
-
-  kCount.textContent=list.length;
-  const bpr=m.brushesPerRing||5, totalB=bpr*3;
-  const counts=Array(totalB).fill(0);
-  list.forEach(r=>r.brushes.forEach((b,i)=>{if(b.changed && i<totalB) counts[i]++;}));
-  kChanged.textContent=counts.reduce((a,b)=>a+b,0);
-  const nextD=list.find(r=>r.nextMaint)?.nextMaint;
-  kNextMaint.textContent=nextD||"—";
-  const lastRes=list.find(r=>r.starter?.res)?.starter?.res;
-  kRes.textContent=lastRes||"—";
-
-  recentRows.innerHTML=list.slice(0,10).map(r=>`<tr><td>${r.year}</td><td>${r.date}</td><td>${r.motorTag}</td><td>${r.author}</td><td>${r.title||"—"}</td><td>${r.nextMaint||"—"}</td><td>${r.brushes.filter(b=>b.changed).map(b=>"B"+b.id).join(", ")||"—"}</td></tr>`).join("")||`<tr><td colspan="7">Aucun enregistrement</td></tr>`;
-  archiveRows.innerHTML=list.map(r=>`<tr><td>${r.year}</td><td>${r.date}</td><td>${r.motorTag}</td><td>${r.author}</td><td>${r.title||"—"}</td><td>${r.nextMaint||"—"}</td><td>${isAdmin()?`<button class="btn" onclick="deleteReport(${r.id})">Supprimer</button>`:"Lecture seule"}</td></tr>`).join("")||`<tr><td colspan="7">Aucune archive</td></tr>`;
-
-  drawChart("chBrushes","bar",{labels:Array.from({length:totalB},(_,i)=>"B"+(i+1)),datasets:[{label:"Changements",data:counts,backgroundColor:"#0072bc"}]});
-  let ok=0,nok=0; list.forEach(r=>[r.isoStator,r.isoRotor,...Object.values(r.visual)].forEach(v=>v==="OK"?ok++:nok++));
-  drawChart("chOk","doughnut",{labels:["OK","Non OK"],datasets:[{data:[ok,nok],backgroundColor:["#78be20","#dc2626"]}]});
-  const pts=[...list].reverse().filter(r=>r.starter?.res && !isNaN(parseFloat(r.starter.res)));
-  drawChart("chRes","line",{labels:pts.map(r=>r.date),datasets:[{label:"Résistance",data:pts.map(r=>parseFloat(r.starter.res)),borderColor:"#0099a8"}]});
-}
-function drawChart(id,type,data){
-  const el=document.getElementById(id); if(!el) return;
-  if(charts[id]) charts[id].destroy();
-  charts[id]=new Chart(el.getContext("2d"),{type,data,options:{responsive:true}});
-}
-
-async function addAccount(){
-  if(!isAdmin()) return;
-  const name=newUName.value.trim(), email=newUEmail.value.trim().toLowerCase(), pass=newUPass.value;
-  const title=newUTitle.value==="Autre"?(newUCustomTitle.value.trim()||"Autre"):newUTitle.value;
-  if(!name||!email||pass.length<6) return alert("Champs invalides.");
-  if(users.some(u=>u.email.toLowerCase()===email)) return alert("Compte déjà existant.");
-  users.push({name,email,title,role:newURole.value,mustChangePass:true,passHash:await sha256(pass)});
-  localStorage.setItem(K_USERS,JSON.stringify(users));
-  newUName.value=newUEmail.value=newUCustomTitle.value=newUPass.value="";
-  renderUsers(); alert("Compte créé.");
-}
-function removeAccount(email){
-  if(!isAdmin()||email===session.email) return;
-  users=users.filter(u=>u.email!==email); localStorage.setItem(K_USERS,JSON.stringify(users)); renderUsers();
-}
-function renderUsers(){
-  adminUsersCard.style.display=isAdmin()?"block":"none";
-  usersRows.innerHTML=users.map(u=>`<tr><td>${u.name}</td><td>${u.email}</td><td>${u.title||"—"}</td><td>${u.role}</td><td>${isAdmin()&&u.email!==session.email?`<button class="btn" onclick="removeAccount('${u.email}')">Supprimer</button>`:"—"}</td></tr>`).join("");
-}
-
-async function savePrefs(){
-  prefs.mailTo=mailTo.value.trim(); prefs.sheetsUrl=sheetsUrl.value.trim();
-  localStorage.setItem(K_PREFS,JSON.stringify(prefs));
-  if(chgPass.value.length>=6){
-    const u=users.find(x=>x.email===session.email); u.passHash=await sha256(chgPass.value);
-    localStorage.setItem(K_USERS,JSON.stringify(users)); chgPass.value="";
-  }
-  alert("Enregistré.");
-}
-function sendReportMail(){
-  const m=currentMotor(), last=reports.find(r=>r.motorId===m.id);
-  const to=encodeURIComponent(prefs.mailTo||"");
-  window.location.href=`mailto:${to}?subject=${encodeURIComponent(`Rapport MT — ${m.tag}`)}&body=${encodeURIComponent(last?JSON.stringify(last,null,2):"Aucun rapport.")}`;
-}
-async function syncSheets(){
-  const url=(prefs.sheetsUrl||sheetsUrl.value||"").trim();
-  if(!url) return alert("Renseigner l'URL Apps Script.");
-  await fetch(url,{method:"POST",mode:"no-cors",body:JSON.stringify({action:"sync",sentAt:new Date().toISOString(),sentBy:session?.email||"",motors,reports})});
-  alert("Sauvegarde envoyée vers Google Sheets.");
-}
-async function pullSheets(){
-  const url=(prefs.sheetsUrl||sheetsUrl.value||"").trim();
-  if(!url) return alert("Renseigner l'URL Apps Script.");
-  const res=await fetch(url); const data=await res.json();
-  if(Array.isArray(data.motors)&&data.motors.length){motors=data.motors;localStorage.setItem(K_MOTORS,JSON.stringify(motors));}
-  if(Array.isArray(data.reports)){reports=data.reports;localStorage.setItem(K_REPS,JSON.stringify(reports));}
-  renderMotorHeader(); buildForms(); renderDashboard(); alert("Données synchronisées.");
-}
-function exportJSON(){
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({motors,reports},null,2)],{type:"application/json"}));
-  a.download="genius-mt-pulse-backup.json"; a.click();
-}
-function importJSON(e){
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.motors)){motors=d.motors;localStorage.setItem(K_MOTORS,JSON.stringify(motors));}if(Array.isArray(d.reports)){reports=d.reports;localStorage.setItem(K_REPS,JSON.stringify(reports));}renderMotorHeader();buildForms();renderDashboard();alert("Import terminé.");}catch{alert("JSON invalide.");}};
-  r.readAsText(f);
-}
-function bootApp(){
-  loginScreen.style.display="none"; appScreen.style.display="grid";
-  sessionName.textContent=session.name; sessionTitle.textContent=session.title||""; sessionEmail.textContent=session.email; sideRole.textContent=session.role;
-  btnAddMotor.style.display=isAdmin()?"grid":"none";
-  mailTo.value=prefs.mailTo||""; sheetsUrl.value=prefs.sheetsUrl||"";
-  renderLogos(); renderMotorHeader(); buildForms(); renderUsers(); renderDashboard();
-}
-(async()=>{await initSeed(); renderLogos(); if(session) bootApp();})();
-</script>
-</body>
-</html>
+function renderAlerts(list){
+  const items=[];
+  const today=new Date();
+  list.forEach(r=>{
+    if(r.state==="Critique") items.push({crit:true,msg:`Défaut critique (${r.date}) — ${r.motorTag}`});
+    if(r.isoStator==="Non OK"||r.isoRotor==="Non OK") items.push({crit:true
