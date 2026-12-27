@@ -1,0 +1,151 @@
+(()=>{
+const $=id=>document.getElementById(id);
+const K_TRASH="gmp_trash_v12";
+let trash=JSON.parse(localStorage.getItem(K_TRASH)||"[]"), editId=null;
+const admin=()=>!!(session&&users.some(u=>u.email===session.email&&u.isAdmin));
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const persist=()=>{localStorage.setItem(K_MOTORS,JSON.stringify(motors));localStorage.setItem(K_TRASH,JSON.stringify(trash));localStorage.setItem(K_ACTIVE,activeMotorId);};
+
+document.head.insertAdjacentHTML("beforeend",`<style>
+aside{background:linear-gradient(180deg,#0b2341,#123a5e);color:#fff;border:0}
+aside label,aside .side-title,.nav button,aside .tree-label,aside .side-sub,#sessionTitle,#sessionEmail{color:#dbeafe!important}
+.side-logo{background:#fff;border-radius:8px;padding:4px}
+.nav button:hover{background:#ffffff1a}.nav button.active{background:#fff;color:#0b2341!important}
+.header{border-top:4px solid #0099a8}
+.btn:hover{filter:brightness(.95)}.btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0099a8;outline-offset:2px}
+.plate{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:2px;background:#64748b;border:6px solid #cbd5e1;border-radius:6px;outline:1px solid #64748b}
+.plate div{background:#f1f5f9;padding:8px 10px}.plate small{display:block;color:#475569;font-size:11px}.plate b{font-size:14px;color:#0b2341}
+</style>`);
+
+document.querySelector(".header .toolbar").insertAdjacentHTML("afterbegin",`<select id="yearFilter" style="width:auto" onchange="renderDashboard()"><option value="ALL">Toutes années</option></select>`);
+document.querySelector(".header .toolbar").insertAdjacentHTML("beforeend",`<button class="btn" onclick="exportCSV()">CSV Google Sheets</button>`);
+
+const EXTRA=[["maker","Fabricant"],["type","Type"],["serial","N° de série"],["year","Année"],["rotorCurr","Courant rotor"],["cosphi","cos φ"],["ip","Indice IP"],["iso","Classe d'isolation"]];
+const BASE={mTag:"tag",mName:"name",mPower:"power",mVolt:"volt",mCurr:"curr",mSpeed:"speed",mDim:"dim",mStarter:"starter",mBrushesPerRing:"brushesPerRing",mHolders:"holders"};
+EXTRA.forEach(([k,l])=>{BASE["x_"+k]=k;document.querySelector("#motorModal .grid-2").insertAdjacentHTML("beforeend",`<label>${l}<input id="x_${k}"></label>`);});
+
+const spec=$("motorSpecBox").parentElement;
+spec.querySelector("h2").innerHTML=`Plaque signalétique <span class="adm no-print"><button class="btn" onclick="editMotor()">Modifier</button> <button class="btn danger" onclick="trashMotor()">🗑️ Supprimer</button></span>`;
+$("motorSpecBox").className="plate";
+spec.insertAdjacentHTML("afterend",`<div class="card adm no-print"><h2>🗑️ Corbeille</h2><div id="trashBox"></div></div>`);
+
+function applyRole(){
+  const a=admin();
+  document.querySelectorAll(".adm").forEach(e=>e.style.display=a?"":"none");
+  $("btnAddMotor").style.display=a?"grid":"none";
+  $("sheetsUrl").disabled=$("mailTo").disabled=!a;
+  document.querySelector('[onchange="importJSON(event)"]').parentElement.style.display=a?"":"none";
+  document.querySelector('[onclick="pullSheets()"]').style.display=a?"":"none";
+}
+
+const oldHeader=renderMotorHeader;
+renderMotorHeader=function(){
+  oldHeader();
+  const m=currentMotor();
+  const rows=[["TAG","tag"],["Désignation","name"],["Puissance","power"],["Tension","volt"],["Courant stator","curr"],["Vitesse","speed"],["Encombrement","dim"],["Démarreur","starter"]].map(([l,k])=>[k,l]).concat(EXTRA);
+  $("motorSpecBox").innerHTML=rows.map(([k,l])=>`<div><small>${l}</small><b>${esc(m[k]||"—")}</b></div>`).join("")+`<div><small>Porte-balais</small><b>${esc(m.holders)} (${esc(m.brushesPerRing)} balais/bague)</b></div>`;
+  $("trashBox").innerHTML=trash.map(t=>`<p>${esc(t.tag)} — ${esc(t.name)} <button class="btn" onclick="restoreMotor('${esc(t.id)}')">Restaurer</button> <button class="btn danger" onclick="purgeMotor('${esc(t.id)}')">Supprimer définitivement</button></p>`).join("")||"Corbeille vide";
+};
+
+const refresh=()=>{persist();renderMotorHeader();buildForms();renderDashboard();applyRole();};
+const fill=m=>Object.entries(BASE).forEach(([i,k])=>$(i).value=m?(m[k]==="—"?"":m[k]??""):(k==="brushesPerRing"?5:k==="holders"?15:""));
+openMotorModal=()=>{if(!admin())return;editId=null;fill();$("motorModal").querySelector("h2").textContent="Ajouter un moteur";$("motorModal").classList.add("open");};
+window.editMotor=()=>{if(!admin())return;openMotorModal();editId=currentMotor().id;fill(currentMotor());$("motorModal").querySelector("h2").textContent="Modifier le moteur";};
+createMotor=()=>{
+  if(!admin())return;
+  const m={};
+  Object.entries(BASE).forEach(([i,k])=>m[k]=$(i).value.replace(/[<>]/g,"").trim()||"—");
+  if(m.tag==="—"||m.name==="—")return alert("Renseigner TAG et désignation.");
+  m.brushesPerRing=Math.min(20,Math.max(1,parseInt(m.brushesPerRing)||5));
+  m.holders=Math.max(1,parseInt(m.holders)||m.brushesPerRing*3);
+  if(editId)Object.assign(motors.find(x=>x.id===editId),m);
+  else{m.id="m_"+Date.now();motors.push(m);activeMotorId=m.id;}
+  closeMotorModal();refresh();
+};
+window.trashMotor=()=>{
+  if(!admin())return;
+  if(motors.length<2)return alert("Ajoutez d'abord un autre moteur : il en faut au moins un.");
+  const m=currentMotor();
+  if(!confirm("Mettre "+m.tag+" à la corbeille ?"))return;
+  trash.push(m);motors=motors.filter(x=>x.id!==m.id);activeMotorId=motors[0].id;refresh();
+};
+window.restoreMotor=id=>{if(!admin())return;const m=trash.find(x=>x.id===id);if(!m)return;motors.push(m);trash=trash.filter(x=>x.id!==id);refresh();};
+window.purgeMotor=id=>{
+  if(!admin()||!confirm("Supprimer définitivement ce moteur ET ses rapports ?"))return;
+  trash=trash.filter(x=>x.id!==id);reports=reports.filter(r=>r.motorId!==id);
+  localStorage.setItem(K_REPS,JSON.stringify(reports));refresh();
+};
+const oldPull=pullSheets, oldImport=importJSON;
+pullSheets=()=>admin()&&oldPull();
+importJSON=e=>admin()&&oldImport(e);
+
+window.exportCSV=()=>{
+  const m=currentMotor();
+  const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  const rows=[["Date","TAG","Intervenant","État","Isolement stator","Valeur","Isolement rotor","Valeur","Balais changés","Prochain entretien","Notes"]].concat(reports.filter(r=>r.motorId===m.id).map(r=>[r.date,r.motorTag,r.author,r.state,r.isoStator,r.isoStatorVal,r.isoRotor,r.isoRotorVal,r.brushes.filter(b=>b.changed).map(b=>"B"+b.id).join(" "),r.nextMaint,r.notes]));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));
+  a.download="rapports-"+m.tag+".csv";a.click();
+};
+const oldBoot=bootApp;
+bootApp=()=>{oldBoot();applyRole();};
+if(session)bootApp();
+})();
+
+/* Design v3 */
+(()=>{
+const q=s=>document.querySelector(s), qa=s=>document.querySelectorAll(s);
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const S={
+motor:"M12 4a8 8 0 100 16 8 8 0 000-16zM8 15V9l4 4 4-4v6M12 1v3M2 19l3-2M22 19l-3-2",
+brush:"M12 11a6 6 0 100 12 6 6 0 000-12zM9 2h6v7H9zM12 2V0M12 9v2",
+res:"M2 12h4l2-5 3 10 3-10 3 10 2-5h3",
+chart:"M3 3v18h18M7 17v-5M12 17V7M17 17v-8",
+arch:"M3 4h18v4H3zM5 8v12h14V8M9 12h6",
+user:"M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-8 16-8 16 0",
+bolt:"M13 2L4 14h7l-1 8 9-12h-7z",
+cal:"M4 5h16v16H4zM4 10h16M8 2v5M16 2v5",
+ohm:"M4 20h5v-3a7 7 0 1110 0v3h-5",
+eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z",
+pen:"M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3",
+bin:"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"};
+document.head.insertAdjacentHTML("beforeend",`<style>
+:root{--bg:#f3f6fa;--navy:#0b2341;--blue:#0067b1;--line:#d5dee9;--radius:12px}
+.ic{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--navy);font-weight:800;white-space:nowrap}
+.brand .ic{width:38px;height:38px;color:var(--blue)}
+.login-title{font-size:21px;letter-spacing:0}
+.side-head{flex-direction:column}.side-logo{width:100%}.side-title{letter-spacing:0;font-size:15px}.side-title .ic{width:28px;height:28px}.side-sub{text-align:center}
+.nav button{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.nav button.active{background:var(--blue)}
+.header{border-top:4px solid var(--blue)}
+.card h2{justify-content:flex-start;gap:10px}.card h2>.ic{color:var(--blue)}.card h2 .adm{margin-left:auto}
+.kpi{border-left:0;border-top:3px solid var(--blue)}
+.kpi>.ic{float:right;width:30px;height:30px;color:var(--blue)}
+.kpi strong{font-size:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ok{background:var(--navy);border-color:var(--navy)}
+th{color:var(--navy)}
+.bague-box{border-top:3px solid var(--navy)}
+@media(max-width:980px){
+main{padding:14px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr)}
+.nav button{flex-direction:column;gap:4px;white-space:normal;text-align:center;font-size:11.5px;padding:10px 4px;border:1px solid var(--line)}
+.kpis{grid-template-columns:1fr 1fr}
+}
+</style>`);
+const brand=ic(S.motor)+"GENIUS MT PULSE";
+q(".login-title").innerHTML=q(".side-title").innerHTML=`<span class="brand">${brand}</span>`;
+const nav=[["motor","Tableau de bord"],["brush","Bagues et balais"],["res","Démarreur"],["chart","Statistiques"],["arch","Historique"],["user","Comptes"]];
+qa(".nav button").forEach((b,i)=>b.innerHTML=ic(S[nav[i][0]])+nav[i][1]);
+["arch","brush","cal","ohm"].forEach((k,i)=>qa(".kpi")[i].insertAdjacentHTML("afterbegin",ic(S[k])));
+qa(".card h2").forEach(h=>{
+  const t=h.textContent;
+  const k=/Plaque/.test(t)?"motor":/Corbeille/.test(t)?"bin":/bague|balais/i.test(t)?"brush":/visuel/i.test(t)?"eye":/Observ/.test(t)?"pen":/Isolement|isolement/.test(t)?"ohm":/Démarreur|Résistance/.test(t)?"res":/compte|Param/i.test(t)?"user":/Trace|Archive/.test(t)?"arch":/Conform|Clés/.test(t)?"chart":"bolt";
+  if(/Corbeille/.test(t))h.textContent="Corbeille";
+  h.insertAdjacentHTML("afterbegin",ic(S[k]));
+});
+q('[onclick="trashMotor()"]').innerHTML=ic(S.bin)+"Supprimer";
+q('[onclick="editMotor()"]').innerHTML=ic(S.pen)+"Modifier";
+})();
